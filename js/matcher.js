@@ -27,7 +27,7 @@
       scalarCheck("Gender", scholarship.gender, profile.gender, "Any"),
       listCheck("Course level", scholarship.courseLevels, profile.courseLevel),
       listCheck("Stream", scholarship.streams, profile.stream),
-      scholarship.maxFamilyIncome === null || profile.annualIncome === null
+      scholarship.maxFamilyIncome === null || profile.annualIncome === null || profile.annualIncome === undefined
         ? { label: "Family income", state: "unknown" }
         : { label: "Family income", state: profile.annualIncome <= scholarship.maxFamilyIncome ? "match" : "fail" },
       scholarship.minPercentage === null || profile.percentage === null
@@ -57,7 +57,8 @@
     return {
       scholarship,
       status,
-      score: checks.length ? matches / checks.length : 0,
+      score: matches + failures ? matches / (matches + failures) : 0,
+      knownCount: matches + failures,
       checks,
       summary: scholarship.isDemoOnly
         ? "Fictional practice record only. This is not a real scholarship."

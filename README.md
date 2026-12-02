@@ -1,96 +1,103 @@
-# SchemeSathi — Find the opportunities you deserve
+# SchemeSathi
 
-SchemeSathi is a student-project prototype for exploring scholarships and government education schemes in India. Students can enter a profile, see a cautious comparison with sample listings, browse and save opportunities, and review details before visiting an official website.
+SchemeSathi is a small static prototype for students exploring scholarships and government education schemes in India. It compares a locally stored student profile with a sample dataset, explains what is known or missing, and points students to official sources for verification.
 
 > **Prototype with sample data. Always verify scholarship details and eligibility on the official portal.**
 
-## Problem statement
+## Why this project exists
 
-Students may find it difficult to know where to begin when looking for education support. SchemeSathi demonstrates how a simple profile-based finder could organize opportunities and explain which eligibility details still need to be checked.
+Finding education support can mean searching across different providers and scheme portals. SchemeSathi demonstrates one simple starting point: keep a student's search details together, compare them carefully with a set of listings, and make uncertainty visible instead of promising an award.
 
-## Objectives
+This is a college IDTL project, not an official scholarship service.
 
-- Make a small set of scholarship and scheme listings easier to explore.
-- Compare known listing criteria with a student's profile without treating unknown information as a match.
-- Demonstrate browser-only persistence, accessible forms, search, filters and bookmarks.
-- Keep the prototype understandable and usable without a build step or a backend.
+## What it includes
 
-## Technologies
+- An editorial-style opportunity map introducing the student journey.
+- An optional **Discovery Swarm** visual simulation. Its agents are animated page markers only: they do not search the web, contact a database, read profile answers or make eligibility decisions.
+- A three-step student profile with progress, back/continue controls and saved profile values.
+- A synchronized annual-income slider and manual rupee entry. The slider covers ₹0–₹20,00,000; manual entry can exceed ₹20 lakh. “Not sure / prefer not to say” is stored as `null`, never as zero.
+- Search and combined state, provider, course, category and gender filters.
+- Explanatory match groups and a visual **known criteria alignment** indicator. It is not a probability or confirmed eligibility score.
+- Scholarship details, an official-portal link and a locally saved document checklist.
+- A local administrator demo for adding, editing, deleting, importing, exporting and resetting sample records.
+- Responsive layouts, keyboard focus states and reduced-motion support.
 
-- HTML5 and CSS3
-- Vanilla JavaScript using regular scripts (no modules or frameworks)
-- Browser `localStorage` for the profile, bookmarks, checklist and editable dataset
-- No package installation, build tools, external APIs or backend
+## Screenshots
 
-## Project structure
+These are captures of the running application, not mockups:
+
+| Page | Screenshot |
+| --- | --- |
+| Home | ![SchemeSathi homepage](docs/images/homepage.png) |
+| Questionnaire | ![SchemeSathi questionnaire](docs/images/questionnaire.png) |
+| Browse | ![SchemeSathi scholarship browser](docs/images/browse.png) |
+| Matching results | ![SchemeSathi matching results](docs/images/matching-results.png) |
+| Admin dashboard | ![SchemeSathi admin dashboard](docs/images/admin-dashboard.png) |
+
+## Architecture
+
+![SchemeSathi data flow: student profile, matcher, scholarship dataset, results and official portal](docs/images/schemesathi-architecture.svg)
+
+The static pages share the same classic scripts: `data-store.js` owns browser persistence, `matcher.js` compares profile criteria, `app.js` provides shared UI and motion helpers, and `pages.js` wires the page interactions. The starter records are loaded from `data/scholarships.js`; the site does not fetch local JSON or call a backend.
+
+## Eligibility matching
+
+The matcher compares state, category, gender, course level, stream, annual family income, examination percentage and disability requirements. A known mismatch is shown as **Not matched**. Missing profile values and unknown record criteria stay marked unknown; they do not count as a successful match.
+
+The nine real-world opportunity names in the starter dataset are examples, not verified or necessarily active listings. Their criteria are unknown, and unknown amounts and dates say “Check official portal”. The only record that can show **Eligible** is the explicitly fictional `DEMO ONLY` record. Never use these prototype results as an application decision.
+
+## Run locally
+
+The site is plain static HTML, CSS and JavaScript. No Python, Node.js, npm, build step or installation is required. Open `index.html` in a current desktop or mobile browser. If a browser blocks local-file storage, publish the folder on GitHub Pages or another static host; browser storage is then scoped to that site's origin.
+
+## Demonstrate the application
+
+1. On the homepage, open **Map my opportunities** and complete each profile step.
+2. Try the income slider, enter an amount above ₹20 lakh, then choose “Not sure / prefer not to say” and check the saved profile behavior.
+3. Review the matching explanations. The DEMO ONLY record is fictional; real sample records remain unverified.
+4. Open **Opportunity index**, combine filters, save a listing, and return to **Saved routes**.
+5. Open a listing, check a document and reload to see the checklist persist.
+6. On **Data desk**, enter demo PIN `1234` to try local record management and JSON import/export. This PIN is visible in source code and is not security.
+7. From the homepage, run **Discovery Swarm**. Stop or restart it; its HUD states that the motion is simulated.
+
+## Repository map
 
 ```text
-SchemeSathi/
-├── index.html               # Landing page
-├── find.html                # Student profile and matching results
-├── browse.html              # Search and combined filters
-├── details.html             # Listing details and document checklist
-├── saved.html               # Saved listings
-├── admin.html               # Local demonstration dashboard
-├── css/
-│   └── style.css            # Shared responsive styles
+.
+├── index.html
+├── find.html
+├── browse.html
+├── details.html
+├── saved.html
+├── admin.html
+├── css/style.css
+├── data/scholarships.js
 ├── js/
-│   ├── app.js               # Shared navigation, cards and UI helpers
-│   ├── data-store.js        # Validated localStorage access
-│   ├── matcher.js           # Eligibility comparison logic
-│   └── pages.js             # Page-specific behavior
-└── data/
-    └── scholarships.js      # Starter scholarship records
+│   ├── app.js
+│   ├── data-store.js
+│   ├── matcher.js
+│   └── pages.js
+└── docs/images/
+    ├── schemesathi-architecture.svg
+    ├── homepage.png
+    ├── questionnaire.png
+    ├── browse.png
+    ├── matching-results.png
+    └── admin-dashboard.png
 ```
 
-## Features
+## Current limitations
 
-- Responsive landing page with featured listings and local dataset statistics.
-- Student questionnaire for state, category, gender, course level, stream, income, percentage and disability status.
-- Matching results grouped into **Eligible**, **Possibly eligible** and **Not matched**, with a reason for each criterion.
-- Keyword search and state, provider, course, category and gender filters that work together.
-- Saved listings and a per-listing required-documents checklist.
-- Details pages with unknown fields clearly identified and safely opened official links.
-- Demo admin interface to add, edit and delete records, reset the starter data, and import/export JSON.
-- Browser-native validation and safe text rendering for user- and administrator-entered content.
-
-## Run the application
-
-Open `index.html` in a modern browser. If the browser restricts storage for local files, serve this folder as static files instead, for example with Python already installed:
-
-```bash
-python -m http.server 8000
-```
-
-Then open `http://localhost:8000`. No dependencies need to be installed. The website can also be hosted on any static web host.
-
-## How eligibility matching works
-
-`js/matcher.js` compares state, category, gender, course level, stream, family income, academic percentage and disability requirement. Known mismatches place a listing under **Not matched**. Missing profile details or unknown listing criteria are shown as unknown and do not count as successful matches.
-
-The nine real-world names in `data/scholarships.js` are **sample records**, not confirmed active applications. Their eligibility fields are unknown, amounts and deadlines say “Check official portal”, and `eligibilityVerified` is false. Matching therefore does not confirm that a student qualifies for a real opportunity. The sole record that can produce an **Eligible** result is clearly marked `DEMO ONLY`; it is fictional and cannot be applied for.
-
-Some official links point to a provider's main portal rather than a specific scheme page. Follow that provider's current instructions and verify all current rules, documents, dates and amounts there. The application does not fetch or independently verify those details.
-
-## How browser storage works
-
-`js/data-store.js` keeps storage access in one place. The profile, saved listing IDs, checklist state and administrator-edited scholarship dataset are stored in the browser's `localStorage`. This data stays in the current browser and website origin; it is not shared across devices and is not sent to a server. Clearing browser storage removes it. Admin changes can be undone with **Reset defaults**.
-
-## Admin demo PIN
-
-The demonstration PIN is **1234**. This is only a classroom demonstration gate: it is present in the JavaScript source, uses browser session storage, and is **not real authentication or security**. Do not use this prototype to manage private data or real scholarship applications.
-
-## Limitations
-
-- Scholarship listings are samples, not a live feed. Details, eligibility, deadlines, awards and document lists may be incomplete or out of date.
-- The matcher is an educational example, not an official decision or a guarantee of eligibility.
-- There is no account system, backend, database, application submission or cross-device synchronization.
-- Browser storage is device- and origin-specific and can be cleared by the user or browser.
-- The demo PIN does not protect administrator actions or local data.
+- Listings are hand-written sample data, not a maintained feed. Scheme rules, eligibility, amounts, deadlines and documents must be checked with the provider.
+- Profile-based matching is educational guidance, not an official determination. “Known criteria alignment” only counts comparisons represented in the local record.
+- Profile, saved items, checklists and admin changes live in this browser's `localStorage`; they are not synchronized or backed up.
+- The admin PIN is a classroom demo gate, not authentication. There is no real application submission or account system.
+- Discovery Swarm is a finite visual simulation. It does not use AI, perform a search or access profile information.
 
 ## Future scope
 
-- Add a Python backend and a database such as SQLite, or use Firebase for hosted storage.
-- Verify and maintain scholarship data through official sources.
-- Add multilingual support for students across India.
-- Add deadline reminders and a student account system with real authentication.
+A verified data-maintenance process, multilingual content, deadline reminders, and an authenticated backend with a database could extend this prototype. Any real eligibility service would need current official data, privacy safeguards and careful validation.
+
+## Credits
+
+The opportunity-map illustration, architecture diagram, typography/layout system and Discovery Swarm simulation are original project assets implemented in SVG, CSS and vanilla JavaScript. Scholarship-provider names and the example portal URLs in the dataset refer to their respective organizations; SchemeSathi is not affiliated with or endorsed by them.

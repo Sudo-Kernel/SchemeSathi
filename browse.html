@@ -12,15 +12,16 @@
   <header id="site-header"></header>
   <main class="page-main">
     <section class="page-intro container">
-      <span class="eyebrow">Explore at your own pace</span>
-      <h1>Browse scholarships and schemes.</h1>
-      <p>Search sample listings and combine filters to narrow your view.</p>
+      <div><span class="eyebrow">The opportunity index</span>
+      <h1>Every route starts <em>somewhere.</em></h1>
+      <p>Look through the sample records, narrow the map and save places you want to revisit.</p></div>
+      <div class="page-index">FIELD NOTE<br><strong>02 / INDEX</strong></div>
     </section>
     <div id="page-alerts" class="container" aria-live="polite"></div>
     <section class="container browse-layout">
       <form id="filters-form" class="filter-panel">
-        <div class="filter-heading"><div><h2>Filter listings</h2><p>Choose one or more options.</p></div><button id="clear-filters" class="text-button" type="button">Clear all</button></div>
-        <label class="field"><span>Search by name or keyword</span><input id="filter-search" type="search" placeholder="Try “engineering”"></label>
+        <div class="filter-heading"><div><span class="eyebrow">Refine your map</span><h2>Find a route</h2><p>Filters work together.</p></div><button id="clear-filters" class="text-button" type="button">Reset</button></div>
+        <label class="field search-field"><span>Search the index</span><input id="filter-search" type="search" placeholder="Name, provider, stream…"></label>
         <div class="filter-grid">
           <label class="field"><span>State</span><select id="filter-state"><option value="">All states</option></select></label>
           <label class="field"><span>Provider</span><select id="filter-provider"><option value="">All providers</option></select></label>
@@ -30,7 +31,7 @@
         </div>
       </form>
       <div class="browse-results">
-        <div class="results-toolbar"><p id="browse-count" aria-live="polite"></p><span class="results-label">Sample listings</span></div>
+        <div class="results-toolbar"><p id="browse-count" aria-live="polite"></p><span class="results-label">SAMPLE RECORDS · NOT VERIFIED</span></div>
         <div id="browse-list" class="card-grid"></div>
         <div id="browse-empty" class="empty-state" hidden><span class="empty-icon">⌕</span><h2>No listings found</h2><p>Try changing a filter or clearing your search.</p></div>
       </div>

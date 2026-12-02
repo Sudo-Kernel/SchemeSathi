@@ -3,42 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Build a student profile and explore scholarship matches with SchemeSathi.">
+  <meta name="description" content="Build a student profile and trace possible scholarship matches with SchemeSathi.">
   <link rel="icon" href="data:,">
-  <title>Find scholarships — SchemeSathi</title>
+  <title>Find opportunities — SchemeSathi</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="find">
   <header id="site-header"></header>
   <main class="page-main">
     <section class="page-intro container">
-      <span class="eyebrow">A few details, a clearer search</span>
-      <h1>Find scholarships that may fit you.</h1>
-      <p>Your profile stays in this browser. Matching is a guide only; it is not an eligibility decision.</p>
+      <div><span class="eyebrow">Your route, in three steps</span><h1>Start with what makes you, <em>you.</em></h1><p>Your answers stay in this browser. Matching is a guide, never an eligibility decision.</p></div>
+      <div class="page-index">FIELD NOTE<br><strong>01 / PROFILE</strong></div>
     </section>
     <div id="page-alerts" class="container" aria-live="polite"></div>
     <section class="container questionnaire-layout">
-      <form id="profile-form" class="panel form-panel">
-        <div class="form-section-title"><span class="section-icon">01</span><div><h2>About you</h2><p>Choose the option that best describes you.</p></div></div>
-        <div class="form-grid">
-          <label class="field"><span>State or union territory <b>*</b></span><select name="state" required><option value="">Select your state</option></select></label>
-          <label class="field"><span>Category <b>*</b></span><select name="category" required><option value="">Select category</option><option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option><option>Minority</option></select></label>
-          <label class="field"><span>Gender <b>*</b></span><select name="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></label>
-          <label class="field"><span>Course level <b>*</b></span><select name="courseLevel" required><option value="">Select course level</option><option>Class 11–12</option><option>Diploma</option><option>UG</option><option>PG</option><option>PhD</option></select></label>
-          <label class="field"><span>Stream <b>*</b></span><select name="stream" required><option value="">Select your stream</option><option>Science</option><option>Engineering</option><option>Arts</option><option>Commerce</option><option>Medical</option><option>Law</option><option>Other</option></select></label>
-          <label class="field"><span>Annual family income (₹) <b>*</b></span><input name="annualIncome" type="number" min="0" step="1" inputmode="numeric" placeholder="For example, 300000" required><small>Enter the amount in rupees.</small></label>
-          <label class="field"><span>Last examination percentage <b>*</b></span><input name="percentage" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="For example, 78" required></label>
-          <label class="field"><span>Do you have a disability? <b>*</b></span><select name="disability" required><option value="">Select an option</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Not sure / prefer not to say</option></select></label>
+      <form id="profile-form" class="profile-flow">
+        <div class="flow-topline"><span id="step-kicker" class="flow-kicker">STEP 01 OF 03 · YOUR BASICS</span><span id="step-count" class="flow-count">01 / 03</span></div>
+        <ol id="step-progress" class="step-progress" aria-label="Profile steps">
+          <li class="is-current" data-step-indicator="0"><span>01</span><b>Your basics</b></li>
+          <li data-step-indicator="1"><span>02</span><b>Your studies</b></li>
+          <li data-step-indicator="2"><span>03</span><b>Income &amp; access</b></li>
+        </ol>
+        <fieldset class="question-step" data-step="0">
+          <legend>Let’s find your place on the map.</legend>
+          <p class="step-intro">First, a few details that help us narrow the sample listings.</p>
+          <div class="form-grid">
+            <label class="field"><span>State or union territory <b>*</b></span><select name="state" required><option value="">Choose your state</option></select></label>
+            <label class="field"><span>Category <b>*</b></span><select name="category" required><option value="">Choose category</option><option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option><option>Minority</option></select></label>
+            <label class="field field-wide"><span>Gender <b>*</b></span><select name="gender" required><option value="">Choose an option</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select><small>Some schemes have gender-specific criteria. If you prefer, choose “Prefer not to say”.</small></label>
+          </div>
+        </fieldset>
+        <fieldset class="question-step" data-step="1" hidden disabled>
+          <legend>What are you studying?</legend>
+          <p class="step-intro">Your current course and recent marks help us compare the information a listing provides.</p>
+          <div class="form-grid">
+            <label class="field"><span>Course level <b>*</b></span><select name="courseLevel" required><option value="">Choose course level</option><option>Class 11–12</option><option>Diploma</option><option>UG</option><option>PG</option><option>PhD</option></select></label>
+            <label class="field"><span>Stream <b>*</b></span><select name="stream" required><option value="">Choose your stream</option><option>Science</option><option>Engineering</option><option>Arts</option><option>Commerce</option><option>Medical</option><option>Law</option><option>Other</option></select></label>
+            <label class="field field-wide"><span>Last examination percentage <b>*</b></span><div class="percentage-entry"><input name="percentage" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="For example, 78" required><span>%</span></div><small>Enter a value between 0 and 100.</small></label>
+          </div>
+        </fieldset>
+        <fieldset class="question-step" data-step="2" hidden disabled>
+          <legend>One last step: your circumstances.</legend>
+          <p class="step-intro">Income is only one possible criterion. Choose “Not sure” if you would rather not enter a value.</p>
+          <div class="income-choice-row">
+            <span class="field-label">Annual family income <b>*</b></span>
+            <div class="income-choice">
+              <label class="choice-pill"><input name="incomeChoice" type="radio" value="known" required><span>Enter an estimate</span></label>
+              <label class="choice-pill"><input name="incomeChoice" type="radio" value="unknown" required><span>Not sure / prefer not to say</span></label>
+            </div>
+          </div>
+          <div id="income-controls" class="income-controls" aria-describedby="income-help">
+            <div class="income-display"><span>Annual family income</span><output id="income-value" for="income-slider annual-income">Choose an estimate</output></div>
+            <input id="income-slider" type="range" min="0" max="2000000" step="5000" value="0" aria-label="Select annual family income" disabled>
+            <div class="income-scale" aria-hidden="true">
+              <span style="--tick:2.5%">₹50k</span><span style="--tick:5%">₹1L</span><span style="--tick:10%">₹2L</span><span style="--tick:25%">₹5L</span><span style="--tick:50%">₹10L</span><span style="--tick:75%">₹15L</span><span style="--tick:100%">₹20L</span>
+            </div>
+            <label class="field income-manual"><span>Or enter an exact amount <small>(including above ₹20 lakh)</small></span><div class="rupee-input"><span aria-hidden="true">₹</span><input id="annual-income" name="annualIncome" type="number" min="0" step="1" inputmode="numeric" placeholder="Type amount in rupees" disabled></div></label>
+            <p id="income-help" class="income-help">The slider ends at ₹20 lakh. You can type a larger amount manually; it will not be rounded down.</p>
+            <p id="income-over-scale" class="income-over-scale" hidden>Above slider range — the exact amount is kept.</p>
+          </div>
+          <label class="field disability-field"><span>Do you have a disability? <b>*</b></span><select name="disability" required><option value="">Choose an option</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Not sure / prefer not to say</option></select></label>
+        </fieldset>
+        <div class="flow-actions">
+          <button id="step-back" class="button button-outline" type="button" hidden>← Back</button>
+          <span class="flow-save-note"><span class="save-mark">↳</span> Your profile is saved on this device only.</span>
+          <button id="step-next" class="button button-primary" type="button">Continue <span aria-hidden="true">→</span></button>
+          <button id="find-submit" class="button button-primary" type="submit" hidden>Show my routes <span aria-hidden="true">↗</span></button>
         </div>
-        <div class="form-actions"><button class="button button-primary" type="submit">Find scholarships <span aria-hidden="true">→</span></button><span class="form-hint">Fields marked * are needed to compare your profile.</span></div>
       </form>
       <aside class="profile-aside">
-        <div class="aside-card"><span class="aside-icon">✦</span><h2>Your information stays yours</h2><p>This prototype stores your profile on this device only. It is not sent to a server.</p></div>
-        <div class="aside-card aside-note"><h3>Keep in mind</h3><p>A match is only a starting point. Scholarship rules may change, and this project uses sample records.</p><a href="browse.html" class="text-link">Browse sample listings <span aria-hidden="true">→</span></a></div>
+        <div class="aside-map"><span class="aside-map-kicker">A NOTE ON MATCHING</span><svg viewBox="0 0 220 165" aria-hidden="true"><path d="M25 121C70 118 63 65 108 73S145 113 190 44" fill="none" stroke="#b94e35" stroke-width="2" stroke-dasharray="4 5"></path><circle cx="25" cy="121" r="7" fill="#f3bf53"></circle><circle cx="108" cy="73" r="6" fill="#497764"></circle><circle cx="190" cy="44" r="8" fill="#b94e35"></circle><path d="M19 143h44M128 129h49M47 36h48" stroke="#d7d2c4"></path></svg><p><strong>A route, not a verdict.</strong> Unknown criteria stay unknown. A real sample listing can never be marked “Eligible”.</p></div>
+        <div class="aside-card"><span class="aside-icon">◎</span><h2>Private by design</h2><p>Your answers live in local browser storage. Nothing is sent to a server.</p></div>
+        <div class="aside-note"><span class="eyebrow">Useful reminder</span><p>Confirm current rules, documents and dates with the official scheme portal.</p></div>
       </aside>
     </section>
     <section id="match-results" class="container results-section" hidden>
-      <div class="section-heading"><div><span class="eyebrow">Your results</span><h2>Opportunities to explore</h2><p id="results-intro"></p></div><button id="edit-profile" class="button button-secondary" type="button">Edit profile</button></div>
+      <div class="section-heading results-title"><div><span class="eyebrow">Your route map</span><h2>Places to explore next.</h2><p id="results-intro"></p></div><button id="edit-profile" class="button button-outline" type="button">Edit profile</button></div>
       <div id="match-groups"></div>
     </section>
   </main>

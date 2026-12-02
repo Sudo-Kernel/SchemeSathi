@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 390" role="img" aria-labelledby="title description">
+  <title id="title">SchemeSathi application flow</title>
+  <desc id="description">A student profile goes through an eligibility matcher, which compares it with the scholarship dataset. Matching results guide the student to an official portal for verification.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#315d49" stroke-width="1.5"/>
+    </marker>
+    <pattern id="grid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#80907c" opacity=".18"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="390" fill="#f7f5ee"/>
+  <path d="M0 305C182 271 290 338 456 307S736 271 901 304s198 13 299-6v92H0z" fill="#eeece1"/>
+  <path d="M0 305C182 271 290 338 456 307S736 271 901 304s198 13 299-6" fill="none" stroke="#d7d9cc" stroke-width="1"/>
+  <text x="54" y="52" fill="#315d49" font-family="Arial,sans-serif" font-size="12" font-weight="700" letter-spacing="2">SCHEMESATHI / HOW THE PROTOTYPE WORKS</text>
+  <path d="M247 175H310M472 175H536M694 175H758M916 175H980" fill="none" stroke="#315d49" stroke-width="1.7" marker-end="url(#arrow)"/>
+  <path d="M280 175h22M505 175h22M727 175h22M949 175h22" stroke="#e2ae48" stroke-width="4" stroke-linecap="round"/>
+
+  <g transform="translate(52 106)">
+    <rect width="195" height="139" fill="#fffefa" stroke="#d8dbcf"/>
+    <rect width="195" height="5" fill="#e2ae48"/>
+    <text x="18" y="29" fill="#b04c35" font-family="Georgia,serif" font-size="13" font-style="italic">01 / INPUT</text>
+    <text x="18" y="61" fill="#263b32" font-family="Georgia,serif" font-size="22">Student profile</text>
+    <text x="18" y="88" fill="#687368" font-family="Arial,sans-serif" font-size="12">State · study · income</text>
+    <text x="18" y="108" fill="#687368" font-family="Arial,sans-serif" font-size="12">Saved locally in browser</text>
+    <circle cx="168" cy="112" r="7" fill="#e2ae48"/>
+    <circle cx="168" cy="112" r="13" fill="none" stroke="#e2ae48" opacity=".35"/>
+  </g>
+
+  <g transform="translate(310 106)">
+    <rect width="162" height="139" fill="#315d49"/>
+    <text x="17" y="29" fill="#dce8d9" font-family="Georgia,serif" font-size="13" font-style="italic">02 / COMPARE</text>
+    <text x="17" y="61" fill="#fffefa" font-family="Georgia,serif" font-size="21">Eligibility</text>
+    <text x="17" y="85" fill="#fffefa" font-family="Georgia,serif" font-size="21">matcher</text>
+    <text x="17" y="112" fill="#dce8d9" font-family="Arial,sans-serif" font-size="11">Unknown stays unknown</text>
+    <path d="M127 20v16m-8-8h16M137 102v14m-7-7h14" stroke="#e2ae48" stroke-width="1.5"/>
+  </g>
+
+  <g transform="translate(536 106)">
+    <rect width="158" height="139" fill="#fffefa" stroke="#d8dbcf"/>
+    <rect width="5" height="139" fill="#b04c35"/>
+    <text x="19" y="29" fill="#b04c35" font-family="Georgia,serif" font-size="13" font-style="italic">03 / SOURCE</text>
+    <text x="19" y="61" fill="#263b32" font-family="Georgia,serif" font-size="21">Scholarship</text>
+    <text x="19" y="85" fill="#263b32" font-family="Georgia,serif" font-size="21">dataset</text>
+    <text x="19" y="112" fill="#687368" font-family="Arial,sans-serif" font-size="11">Sample records · local JS</text>
+  </g>
+
+  <g transform="translate(758 106)">
+    <rect width="158" height="139" fill="#f4edda" stroke="#dfd5ba"/>
+    <text x="17" y="29" fill="#886b32" font-family="Georgia,serif" font-size="13" font-style="italic">04 / GUIDANCE</text>
+    <text x="17" y="61" fill="#263b32" font-family="Georgia,serif" font-size="21">Matching</text>
+    <text x="17" y="85" fill="#263b32" font-family="Georgia,serif" font-size="21">results</text>
+    <text x="17" y="112" fill="#687368" font-family="Arial,sans-serif" font-size="11">Reasons · not a decision</text>
+  </g>
+
+  <g transform="translate(980 106)">
+    <rect width="168" height="139" fill="#fffefa" stroke="#d8dbcf"/>
+    <rect y="134" width="168" height="5" fill="#315d49"/>
+    <text x="17" y="29" fill="#315d49" font-family="Georgia,serif" font-size="13" font-style="italic">05 / NEXT STEP</text>
+    <text x="17" y="61" fill="#263b32" font-family="Georgia,serif" font-size="21">Official</text>
+    <text x="17" y="85" fill="#263b32" font-family="Georgia,serif" font-size="21">portal</text>
+    <text x="17" y="112" fill="#687368" font-family="Arial,sans-serif" font-size="11">Verify before applying ↗</text>
+  </g>
+  <text x="54" y="349" fill="#777e72" font-family="Arial,sans-serif" font-size="10" letter-spacing="1.2">VANILLA HTML · CSS · JAVASCRIPT · BROWSER LOCALSTORAGE</text>
+</svg>

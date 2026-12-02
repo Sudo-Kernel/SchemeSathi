@@ -38,10 +38,14 @@
     if (!records) return;
     const total = document.querySelector('[data-stat="total"]');
     const providers = document.querySelector('[data-stat="providers"]');
-    if (total) total.textContent = String(records.length);
-    if (providers) providers.textContent = String(new Set(records.map((record) => record.provider)).size);
+    SchemeUI.animateCounter(total, records.length);
+    SchemeUI.animateCounter(providers, new Set(records.map((record) => record.provider)).size);
+    SchemeUI.animateCounter(document.querySelector('[data-stat="states"]'), new Set(records.map((record) => record.state).filter((state) => state !== "All India")).size);
+    const atlasRecordCount = document.getElementById("atlas-record-count");
+    if (atlasRecordCount) atlasRecordCount.textContent = "01 — " + String(records.length).padStart(2, "0") + " SAMPLE LISTINGS";
     const featured = $("#featured-list");
     records.slice(0, 3).forEach((record) => featured.append(SchemeUI.createScholarshipCard(record)));
+    SchemeUI.observeReveals(document);
   }
 
   function showMatchResults(profile, records) {
@@ -51,15 +55,15 @@
     // The matcher returns an explanation for every result so students can see unknowns and mismatches.
     const matches = SchemeMatcher.matchScholarships(records, profile);
     const headings = {
-      eligible: ["Eligible (demo only)", "Every known criterion matches this fictional practice record."],
-      "possibly-eligible": ["Possibly eligible", "Some details are unknown or the source record is not verified."],
+      eligible: ["Eligible · demonstration only", "Only the fictional practice record can appear here."],
+      "possibly-eligible": ["Possibly eligible · verify first", "Unknown criteria and unverified source data remain visible."],
       "not-matched": ["Not matched", "At least one known criterion does not match your profile."]
     };
 
     ["eligible", "possibly-eligible", "not-matched"].forEach((status) => {
       const entries = matches.filter((match) => match.status === status);
       const section = SchemeUI.element("section", "match-group");
-      const heading = SchemeUI.element("div", "match-group-heading");
+      const heading = SchemeUI.element("div", "match-group-heading status-" + status);
       const headingText = SchemeUI.element("div");
       headingText.append(SchemeUI.element("h3", "", headings[status][0]));
       headingText.append(SchemeUI.element("p", "", headings[status][1]));
@@ -71,6 +75,23 @@
         const list = SchemeUI.element("div", "card-grid match-card-grid");
         entries.forEach((match) => {
           const card = SchemeUI.createScholarshipCard(match.scholarship);
+          card.classList.add("match-result-card", "status-" + status);
+          const score = SchemeUI.element("div", "match-score");
+          const scoreHead = SchemeUI.element("div", "match-score-head");
+          const knownScore = Math.round(match.score * 100);
+          scoreHead.append(SchemeUI.element("span", "", match.knownCount
+            ? "Known criteria alignment · " + match.knownCount + " compared"
+            : "No known criteria to compare"));
+          scoreHead.append(SchemeUI.element("strong", "", match.knownCount ? knownScore + "%" : "—"));
+          const track = SchemeUI.element("span", "score-track");
+          const fill = SchemeUI.element("span", "score-fill");
+          fill.style.width = "0%";
+          fill.setAttribute("aria-hidden", "true");
+          track.setAttribute("role", "img");
+          track.setAttribute("aria-label", knownScore + " percent of evaluated criteria match");
+          track.append(fill);
+          score.append(scoreHead, track);
+          card.append(score);
           const explanation = SchemeUI.element("ul", "check-list match-checks");
           match.checks.forEach((check) => {
             const item = SchemeUI.element("li", "check-" + check.state);
@@ -81,6 +102,7 @@
           });
           card.append(explanation);
           list.append(card);
+          requestAnimationFrame(() => { fill.style.width = knownScore + "%"; });
         });
         section.append(list);
       }
@@ -88,6 +110,7 @@
     });
     $("#results-intro").textContent = "Results are sorted by known matching information. A listing is not an approval or guarantee.";
     results.hidden = false;
+    SchemeUI.observeReveals(results);
   }
 
   function initFind() {
@@ -96,6 +119,96 @@
     addOptions(stateSelect, states, "Select your state");
     const records = getRecords();
     if (!records) return;
+
+    const steps = Array.from(form.querySelectorAll(".question-step"));
+    const indicators = Array.from(document.querySelectorAll("[data-step-indicator]"));
+    const nextButton = $("#step-next");
+    const backButton = $("#step-back");
+    const submitButton = $("#find-submit");
+    const stepKicker = $("#step-kicker");
+    const stepCount = $("#step-count");
+    const slider = $("#income-slider");
+    const incomeInput = $("#annual-income");
+    const incomeOutput = $("#income-value");
+    const incomeControls = $("#income-controls");
+    const incomeOverScale = $("#income-over-scale");
+    const stepNames = ["YOUR BASICS", "YOUR STUDIES", "INCOME & ACCESS"];
+    let activeStep = 0;
+
+    function setActiveStep(index, focusHeading) {
+      activeStep = Math.max(0, Math.min(steps.length - 1, index));
+      steps.forEach((step, stepIndex) => {
+        const isCurrent = stepIndex === activeStep;
+        step.hidden = !isCurrent;
+        step.disabled = !isCurrent;
+        if (isCurrent) step.classList.remove("step-enter");
+      });
+      indicators.forEach((indicator, stepIndex) => {
+        indicator.classList.toggle("is-current", stepIndex === activeStep);
+        indicator.classList.toggle("is-done", stepIndex < activeStep);
+        if (stepIndex === activeStep) indicator.setAttribute("aria-current", "step");
+        else indicator.removeAttribute("aria-current");
+      });
+      stepKicker.textContent = "STEP 0" + (activeStep + 1) + " OF 03 · " + stepNames[activeStep];
+      stepCount.textContent = "0" + (activeStep + 1) + " / 03";
+      backButton.hidden = activeStep === 0;
+      nextButton.hidden = activeStep === steps.length - 1;
+      submitButton.hidden = activeStep !== steps.length - 1;
+      if (focusHeading) {
+        const legend = steps[activeStep].querySelector("legend");
+        if (legend) {
+          legend.setAttribute("tabindex", "-1");
+          legend.focus();
+        }
+      }
+    }
+
+    function formatIncome(value) {
+      return "₹" + Number(value).toLocaleString("en-IN", { maximumFractionDigits: 0 });
+    }
+
+    function updateIncomeDisplay(value) {
+      const numeric = Number(value);
+      incomeOutput.textContent = value === "" || !Number.isFinite(numeric)
+        ? "Choose an amount"
+        : formatIncome(numeric);
+      const sliderValue = Math.min(2000000, Math.max(0, numeric || 0));
+      slider.value = String(sliderValue);
+      const percent = sliderValue / 2000000 * 100;
+      slider.style.setProperty("--range-fill", percent + "%");
+      incomeOverScale.hidden = value === "" || !Number.isFinite(numeric) || numeric <= 2000000;
+    }
+
+    function setIncomeMode(choice) {
+      const known = choice === "known";
+      slider.disabled = !known;
+      incomeInput.disabled = !known;
+      incomeInput.required = known;
+      incomeControls.classList.toggle("is-disabled", !known);
+      if (!known) {
+        incomeInput.value = "";
+        incomeOutput.textContent = "Not shared";
+        slider.style.setProperty("--range-fill", "0%");
+        incomeOverScale.hidden = true;
+      } else {
+        updateIncomeDisplay(incomeInput.value);
+        incomeInput.focus();
+      }
+    }
+
+    slider.addEventListener("input", () => {
+      incomeInput.value = slider.value;
+      updateIncomeDisplay(slider.value);
+    });
+    incomeInput.addEventListener("input", () => updateIncomeDisplay(incomeInput.value));
+    form.querySelectorAll('input[name="incomeChoice"]').forEach((radio) => {
+      radio.addEventListener("change", () => setIncomeMode(radio.value));
+    });
+    nextButton.addEventListener("click", () => {
+      if (!steps[activeStep].reportValidity()) return;
+      setActiveStep(activeStep + 1, true);
+    });
+    backButton.addEventListener("click", () => setActiveStep(activeStep - 1, true));
 
     // Refill the questionnaire from this browser's saved profile; nothing is sent to a server.
     let existing;
@@ -107,28 +220,47 @@
     if (existing) {
       Object.entries(existing).forEach(([key, value]) => {
         const field = form.elements.namedItem(key);
-        if (field && value !== null && value !== undefined) {
+        if (field && !Array.isArray(field) && ((value !== null && value !== undefined) || key === "disability")) {
           field.value = key === "disability" ? (value === true ? "yes" : value === false ? "no" : "unknown") : String(value);
         }
       });
+      const incomeChoice = existing.annualIncome === null || existing.annualIncome === undefined ? "unknown" : "known";
+      const radio = form.querySelector('input[name="incomeChoice"][value="' + incomeChoice + '"]');
+      if (radio) {
+        radio.checked = true;
+        if (incomeChoice === "known") {
+          incomeInput.value = String(existing.annualIncome);
+          setIncomeMode("known");
+          updateIncomeDisplay(incomeInput.value);
+        } else {
+          setIncomeMode("unknown");
+        }
+      }
       showMatchResults(existing, records);
     }
+    setActiveStep(0, false);
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
-      const data = new FormData(form);
+      if (!steps[activeStep].reportValidity()) return;
+      const incomeChoice = form.querySelector('input[name="incomeChoice"]:checked');
+      if (!incomeChoice) {
+        form.querySelector('input[name="incomeChoice"]').reportValidity();
+        return;
+      }
+      const incomeValue = incomeChoice.value === "unknown" ? null : Number(incomeInput.value);
       const profile = {
-        state: data.get("state"),
-        category: data.get("category"),
-        gender: data.get("gender"),
-        courseLevel: data.get("courseLevel"),
-        stream: data.get("stream"),
-        annualIncome: Number(data.get("annualIncome")),
-        percentage: Number(data.get("percentage")),
-        disability: data.get("disability") === "yes" ? true : data.get("disability") === "no" ? false : null
+        state: form.elements.namedItem("state").value,
+        category: form.elements.namedItem("category").value,
+        gender: form.elements.namedItem("gender").value,
+        courseLevel: form.elements.namedItem("courseLevel").value,
+        stream: form.elements.namedItem("stream").value,
+        annualIncome: incomeValue,
+        percentage: Number(form.elements.namedItem("percentage").value),
+        disability: form.elements.namedItem("disability").value === "yes" ? true :
+          form.elements.namedItem("disability").value === "no" ? false : null
       };
-      if (!Number.isFinite(profile.annualIncome) || profile.annualIncome < 0 ||
+      if ((profile.annualIncome !== null && (!Number.isFinite(profile.annualIncome) || profile.annualIncome < 0)) ||
           !Number.isFinite(profile.percentage) || profile.percentage < 0 || profile.percentage > 100) {
         SchemeUI.addAlert("Enter a valid income and a percentage from 0 to 100.", "error");
         return;
@@ -142,6 +274,7 @@
       }
     });
     $("#edit-profile").addEventListener("click", () => {
+      setActiveStep(0, false);
       form.scrollIntoView({ behavior: "smooth", block: "start" });
       form.elements.namedItem("state").focus();
     });

@@ -12,9 +12,10 @@
   <header id="site-header"></header>
   <main class="page-main">
     <section class="page-intro container">
-      <span class="eyebrow">Project demonstration</span>
-      <h1>Admin dashboard.</h1>
-      <p>Manage sample listings stored in this browser.</p>
+      <div><span class="eyebrow">Local data desk · project demo</span>
+      <h1>Keep the index <em>in good order.</em></h1>
+      <p>Manage sample listings in this browser. Changes do not reach any shared service.</p></div>
+      <div class="page-index">FIELD NOTE<br><strong>04 / DATA DESK</strong></div>
     </section>
     <div id="page-alerts" class="container" aria-live="polite"></div>
     <section class="container admin-section">
@@ -26,7 +27,7 @@
       </div>
       <div id="admin-dashboard" hidden>
         <div class="admin-toolbar panel">
-          <div><h2>Scholarship records</h2><p>Changes apply to this browser only.</p></div>
+          <div><span class="eyebrow">DATA DESK / LOCAL ONLY</span><h2>Opportunity records</h2><p>Changes apply to this browser only.</p></div>
           <div class="admin-actions"><button id="new-record" class="button button-primary" type="button">Add scholarship</button><button id="export-data" class="button button-secondary" type="button">Export JSON</button><button id="reset-data" class="button button-danger-outline" type="button">Reset defaults</button><button id="admin-logout" class="text-button" type="button">Lock dashboard</button></div>
           <label class="import-control">Import JSON <input id="import-data" type="file" accept=".json,application/json"></label>
         </div>

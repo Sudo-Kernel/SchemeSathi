@@ -3,82 +3,126 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="SchemeSathi helps students explore scholarships and government education schemes in India.">
+  <meta name="description" content="Trace a clearer path through scholarships and education schemes with SchemeSathi.">
   <link rel="icon" href="data:,">
-  <title>SchemeSathi — Find the opportunities you deserve</title>
+  <title>SchemeSathi — Find your way forward</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-page="home">
   <header id="site-header"></header>
   <main>
     <div id="page-alerts" class="container" aria-live="polite"></div>
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <span class="eyebrow"><span class="eyebrow-dot"></span> A clearer path to education support</span>
-          <h1>Find the opportunities <span>you deserve.</span></h1>
-          <p>Scholarships and government schemes can help you move forward. Tell us a little about your studies and explore opportunities that may fit.</p>
+    <section class="atlas-hero">
+      <div class="container atlas-hero-grid">
+        <div class="atlas-copy">
+          <span class="eyebrow"><span class="eyebrow-mark"></span> A map for the next step</span>
+          <h1>Good support can change <em>where you go.</em></h1>
+          <p>Scholarships are out there. SchemeSathi helps you trace a path through them—one student profile, one opportunity at a time.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="find.html">Find scholarships <span aria-hidden="true">→</span></a>
-            <a class="button button-secondary" href="browse.html">Browse all scholarships</a>
+            <a class="button button-primary" href="find.html">Map my opportunities <span aria-hidden="true">↗</span></a>
+            <a class="quiet-link" href="browse.html">Explore all listings <span aria-hidden="true">→</span></a>
           </div>
-          <div class="hero-trust"><span aria-hidden="true">✓</span> Free to explore <span aria-hidden="true">·</span> No account needed</div>
+          <div class="hero-footnote"><span class="footnote-rule"></span> Free to explore <span>·</span> No account required</div>
         </div>
-        <div class="hero-art" aria-label="Illustration of a student planning their education">
-          <div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div>
-          <div class="art-card art-card-top"><span class="art-icon">✦</span><span><b>New possibilities</b><small>One step at a time</small></span></div>
-          <div class="student-illustration">
-            <div class="student-hair"></div><div class="student-face"></div><div class="student-body"></div>
-            <div class="student-book"></div>
-          </div>
-          <div class="art-card art-card-bottom"><span class="art-check">✓</span><span><b>Your next step</b><small>Start with your profile</small></span></div>
-          <div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✦</div>
+
+        <div class="atlas-stage" aria-label="Illustrated map connecting a student's path to scholarship opportunities">
+          <svg class="atlas-map" viewBox="0 0 640 460" role="img" aria-labelledby="atlas-title atlas-desc">
+            <title id="atlas-title">An opportunity map</title>
+            <desc id="atlas-desc">A student's profile connects across a branching path to scholarships and education schemes.</desc>
+            <defs>
+              <pattern id="map-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                <circle cx="1" cy="1" r="1" fill="#75836e" opacity=".22"></circle>
+              </pattern>
+              <marker id="path-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
+                <path d="M0 0L7 3.5L0 7" fill="none" stroke="#a94732" stroke-width="1.3"></path>
+              </marker>
+            </defs>
+            <path class="map-paper" d="M38 43Q153 8 277 42T568 33L599 387Q459 437 331 407T54 427Z"></path>
+            <path class="map-grid-fill" d="M38 43Q153 8 277 42T568 33L599 387Q459 437 331 407T54 427Z" fill="url(#map-grid)"></path>
+            <path class="map-contour contour-a" d="M74 111C148 49 222 72 287 104S420 145 552 85"></path>
+            <path class="map-contour contour-b" d="M73 331C174 273 252 309 316 353S441 389 563 320"></path>
+            <path class="map-route route-secondary" d="M167 277C237 261 238 208 310 204S385 251 442 200"></path>
+            <path class="map-route route-main" d="M139 245C214 244 217 169 292 170S381 190 443 133" marker-end="url(#path-arrow)"></path>
+            <path class="map-route route-branch" d="M294 171C330 120 372 103 421 98"></path>
+            <path class="map-route route-branch" d="M310 204C346 255 389 293 460 303"></path>
+            <path class="map-route route-branch" d="M223 215C212 160 185 132 145 112"></path>
+            <circle class="map-point point-student" cx="139" cy="245" r="7"></circle>
+            <circle class="map-point" cx="292" cy="170" r="5"></circle>
+            <circle class="map-point" cx="310" cy="204" r="5"></circle>
+            <circle class="map-point point-opportunity" cx="443" cy="133" r="7"></circle>
+            <circle class="map-point point-opportunity" cx="421" cy="98" r="5"></circle>
+            <circle class="map-point point-opportunity" cx="460" cy="303" r="6"></circle>
+            <circle class="map-point" cx="145" cy="112" r="5"></circle>
+            <path class="map-river" d="M103 378Q172 335 190 289T255 225"></path>
+            <text class="map-label" x="90" y="278">YOUR START</text>
+            <text class="map-label map-label-accent" x="449" y="120">NEW PATH</text>
+            <text class="map-coord" x="74" y="76">INDIA · EDUCATION ATLAS</text>
+            <text class="map-coord" x="474" y="375">01 / 10 OPPORTUNITIES</text>
+          </svg>
+          <div class="map-ticket ticket-profile"><span class="ticket-icon">01</span><span><b>Your profile</b><small>Start where you are</small></span></div>
+          <div class="map-ticket ticket-route"><span class="ticket-icon ticket-icon-green">↗</span><span><b>Possible routes</b><small>Follow what fits</small></span></div>
+          <div class="map-ticket ticket-award"><span class="ticket-icon ticket-icon-gold">✳</span><span><b>Next opportunity</b><small>Verify at the source</small></span></div>
+          <span class="stage-caption">A student-first guide to education support</span>
         </div>
       </div>
-      <div class="hero-wave" aria-hidden="true"></div>
+      <div class="container hero-bottomline"><span>EXPLORE WITH CLARITY</span><span class="bottomline-track"></span><span id="atlas-record-count">01 — 10 SAMPLE LISTINGS</span></div>
     </section>
 
-    <section class="stats-section">
-      <div class="container stats-grid">
-        <div><strong data-stat="total">—</strong><span>sample listings</span></div>
-        <div><strong data-stat="providers">—</strong><span>providers represented</span></div>
-        <div><strong>100%</strong><span>free to use</span></div>
-        <p>Listings are for learning and demonstration. Details must be checked with official sources.</p>
+    <section class="facts-ribbon" aria-label="Project facts">
+      <div class="container facts-grid">
+        <div class="fact-item"><span class="fact-index">A.</span><strong data-stat="total">—</strong><span>sample listings</span></div>
+        <div class="fact-item"><span class="fact-index">B.</span><strong data-stat="providers">—</strong><span>providers represented</span></div>
+        <div class="fact-item"><span class="fact-index">C.</span><strong data-stat="states">—</strong><span>states in the sample</span></div>
+        <p>Sample data only. Always verify current details with the official provider.</p>
       </div>
     </section>
 
-    <section class="section container">
-      <div class="section-heading">
-        <div><span class="eyebrow">Explore opportunities</span><h2>A starting point for your search</h2></div>
-        <a class="text-link" href="browse.html">View all listings <span aria-hidden="true">→</span></a>
-      </div>
-      <div id="featured-list" class="card-grid"></div>
-    </section>
-
-    <section class="how-section">
+    <section class="section field-guide-section">
       <div class="container">
-        <div class="section-heading centered">
-          <div><span class="eyebrow">How it works</span><h2>Make your next step simpler</h2><p>Start exploring in three simple steps. No account or application is needed.</p></div>
+        <div class="section-heading field-heading">
+          <div><span class="eyebrow">Selected routes</span><h2>Start with a few places to look.</h2><p>These sample listings show how the map works. None are verified live opportunities.</p></div>
+          <a class="quiet-link" href="browse.html">Open the full index <span aria-hidden="true">→</span></a>
         </div>
-        <div class="steps-grid">
-          <article class="step-card"><span class="step-number">01</span><span class="step-icon">◎</span><h3>Share your profile</h3><p>Choose your state, studies and a few other details.</p></article>
-          <article class="step-card"><span class="step-number">02</span><span class="step-icon">⌕</span><h3>Explore matches</h3><p>See what appears to fit and what still needs checking.</p></article>
-          <article class="step-card"><span class="step-number">03</span><span class="step-icon">↗</span><h3>Verify at the source</h3><p>Use the official portal to confirm current rules and dates.</p></article>
-        </div>
+        <div id="featured-list" class="card-grid"></div>
       </div>
     </section>
 
-    <section class="section container benefits-section">
-      <div class="benefits-copy"><span class="eyebrow">Made for students</span><h2>Spend less time guessing where to start.</h2><p>SchemeSathi brings a small set of opportunity listings into one easy-to-explore place. It helps you organize your search without making promises about eligibility.</p><a class="button button-primary" href="find.html">Build my profile <span aria-hidden="true">→</span></a></div>
-      <div class="benefit-list">
-        <article><span>✓</span><div><h3>Clear information</h3><p>See when a detail is unknown or needs verification.</p></div></article>
-        <article><span>⌂</span><div><h3>Your search, saved locally</h3><p>Keep a short list on this browser without creating an account.</p></div></article>
-        <article><span>↗</span><div><h3>Official links first</h3><p>Go to a provider's website to check the latest information.</p></div></article>
+    <section class="route-section">
+      <div class="container route-grid">
+        <div class="route-intro"><span class="eyebrow">A useful way in</span><h2>From your starting point to the right source.</h2><p>SchemeSathi gives you a clear first look. The final word always belongs to the official scheme portal.</p></div>
+        <ol class="route-steps">
+          <li><span class="route-step-no">01</span><div><h3>Mark your starting point</h3><p>Share your state, studies and other useful details.</p></div><span class="route-step-mark">○</span></li>
+          <li><span class="route-step-no">02</span><div><h3>Trace possible routes</h3><p>Compare your profile with what a listing actually tells us.</p></div><span class="route-step-mark">⌁</span></li>
+          <li><span class="route-step-no">03</span><div><h3>Confirm at the source</h3><p>Check current requirements, dates and amounts on the official portal.</p></div><span class="route-step-mark">↗</span></li>
+        </ol>
       </div>
     </section>
-    <section class="cta-band"><div class="container cta-inner"><div><span class="eyebrow">Your journey starts here</span><h2>Ready to find a place to begin?</h2></div><a class="button button-light" href="find.html">Find scholarships <span aria-hidden="true">→</span></a></div></section>
+
+    <section class="swarm-invitation">
+      <div class="container swarm-invite-inner">
+        <div class="swarm-stamp" aria-hidden="true"><span>SS</span><i></i><i></i><i></i><i></i></div>
+        <div><span class="eyebrow">A visual field study</span><h2>Watch a discovery swarm map the page.</h2><p>A small, optional animation demo. It does not search for real scholarships or use your personal details.</p></div>
+        <button id="swarm-launch" class="button button-ink" type="button" aria-expanded="false" aria-controls="swarm-panel">Run Discovery Swarm <span aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+
+    <section class="closing-note">
+      <div class="container closing-inner"><span class="eyebrow">Begin anywhere</span><h2>Your next step can start with one good question.</h2><a class="button button-primary" href="find.html">Build my student profile <span aria-hidden="true">↗</span></a></div>
+    </section>
   </main>
   <footer id="site-footer"></footer>
+  <svg id="swarm-tracks" class="swarm-tracks" aria-hidden="true" hidden></svg>
+  <div id="swarm-agents" class="swarm-agents" aria-hidden="true" hidden></div>
+  <aside id="swarm-panel" class="swarm-panel" aria-label="Discovery Swarm visual simulation" hidden>
+    <div class="swarm-panel-head"><div><span class="sim-live-dot"></span><span class="sim-label">SIMULATED ACTIVITY</span><h2>Discovery Swarm</h2></div><button id="swarm-close" class="swarm-close" type="button" aria-label="Close Discovery Swarm">×</button></div>
+    <p class="swarm-disclaimer">Visual demonstration only. No live search, external data or profile information is used.</p>
+    <div class="swarm-metrics"><span><b id="swarm-agent-count">05</b> agents</span><span><b id="swarm-scans">00</b> scan steps</span><span><b id="swarm-state">READY</b> status</span></div>
+    <div id="swarm-roster" class="swarm-roster" aria-label="Simulation agents"></div>
+    <div class="swarm-progress"><span id="swarm-progress-bar"></span></div>
+    <ol id="swarm-log" class="swarm-log" aria-label="Simulation activity log"></ol>
+    <div class="swarm-controls"><button id="swarm-stop" class="button button-secondary" type="button">Stop</button><button id="swarm-restart" class="button button-primary" type="button">Restart demo</button></div>
+    <p class="swarm-finished" id="swarm-finished" hidden>Simulation complete. No student data or external systems were accessed.</p>
+  </aside>
   <script src="data/scholarships.js"></script>
   <script src="js/data-store.js"></script>
   <script src="js/matcher.js"></script>
