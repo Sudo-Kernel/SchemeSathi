@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SchemeSathi demonstration dashboard for managing local sample scholarship data.">
+  <link rel="icon" href="data:,">
+  <title>Admin demo — SchemeSathi</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="admin">
+  <header id="site-header"></header>
+  <main class="page-main">
+    <section class="page-intro container">
+      <span class="eyebrow">Project demonstration</span>
+      <h1>Admin dashboard.</h1>
+      <p>Manage sample listings stored in this browser.</p>
+    </section>
+    <div id="page-alerts" class="container" aria-live="polite"></div>
+    <section class="container admin-section">
+      <div id="admin-login" class="panel login-panel">
+        <div class="login-icon">⌘</div><h2>Demo administrator access</h2>
+        <p>Enter the classroom demo PIN to open local data tools.</p>
+        <form id="pin-form" class="pin-form"><label class="field"><span>Demo PIN</span><input id="admin-pin" type="password" inputmode="numeric" autocomplete="off" required aria-describedby="pin-help"></label><small id="pin-help">Demo PIN: 1234</small><button class="button button-primary" type="submit">Open dashboard</button></form>
+        <p class="security-note"><strong>Not real security:</strong> this PIN is only for a college demonstration. It is visible in the project source and does not protect data.</p>
+      </div>
+      <div id="admin-dashboard" hidden>
+        <div class="admin-toolbar panel">
+          <div><h2>Scholarship records</h2><p>Changes apply to this browser only.</p></div>
+          <div class="admin-actions"><button id="new-record" class="button button-primary" type="button">Add scholarship</button><button id="export-data" class="button button-secondary" type="button">Export JSON</button><button id="reset-data" class="button button-danger-outline" type="button">Reset defaults</button><button id="admin-logout" class="text-button" type="button">Lock dashboard</button></div>
+          <label class="import-control">Import JSON <input id="import-data" type="file" accept=".json,application/json"></label>
+        </div>
+        <form id="scholarship-form" class="panel admin-form" hidden>
+          <input type="hidden" name="id">
+          <div class="form-section-title"><span class="section-icon">✎</span><div><h2 id="record-form-title">Add scholarship</h2><p>Unknown facts should be left blank.</p></div></div>
+          <div class="form-grid">
+            <label class="field"><span>Name <b>*</b></span><input name="name" required></label>
+            <label class="field"><span>Provider <b>*</b></span><input name="provider" required></label>
+            <label class="field"><span>State / scope <b>*</b></span><input name="state" placeholder="All India or a state" required></label>
+            <label class="field"><span>Categories <small>(comma separated; blank = unknown)</small></span><input name="categories" placeholder="OBC, SC, ST"></label>
+            <label class="field"><span>Gender requirement <small>(leave blank if unknown)</small></span><input name="gender" placeholder="Any, Female, Male"></label>
+            <label class="field"><span>Course levels <small>(comma separated)</small></span><input name="courseLevels" placeholder="UG, PG"></label>
+            <label class="field"><span>Streams <small>(comma separated)</small></span><input name="streams" placeholder="Science, Engineering"></label>
+            <label class="field"><span>Maximum family income (₹)</span><input name="maxFamilyIncome" type="number" min="0"></label>
+            <label class="field"><span>Minimum percentage</span><input name="minPercentage" type="number" min="0" max="100" step="0.01"></label>
+            <label class="field"><span>Disability-only requirement</span><select name="disabilityOnly"><option value="">Unknown</option><option value="false">No</option><option value="true">Yes</option></select></label>
+            <label class="field"><span>Award amount <b>*</b></span><input name="amount" value="Check official portal" required></label>
+            <label class="field"><span>Deadline <b>*</b></span><input name="deadline" value="Check official portal" required></label>
+            <label class="field field-wide"><span>Required documents <small>(one per line)</small></span><textarea name="documents" rows="3"></textarea></label>
+            <label class="field field-wide"><span>Official website URL <small>(HTTP or HTTPS only)</small></span><input name="officialLink" type="url" placeholder="https://"></label>
+            <label class="field field-wide"><span>Description <b>*</b></span><textarea name="description" rows="4" required></textarea></label>
+          </div>
+          <p class="security-note">New and edited real listings are always stored as unverified. Unknown criteria are not treated as matches.</p>
+          <div class="form-actions"><button class="button button-primary" type="submit">Save record</button><button id="cancel-record" class="button button-secondary" type="button">Cancel</button></div>
+        </form>
+        <div class="table-wrap panel"><table class="data-table"><thead><tr><th>Name</th><th>Provider</th><th>Scope</th><th>Verification</th><th>Actions</th></tr></thead><tbody id="admin-records"></tbody></table></div>
+      </div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="data/scholarships.js"></script><script src="js/data-store.js"></script><script src="js/matcher.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>

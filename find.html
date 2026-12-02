@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Build a student profile and explore scholarship matches with SchemeSathi.">
+  <link rel="icon" href="data:,">
+  <title>Find scholarships — SchemeSathi</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="find">
+  <header id="site-header"></header>
+  <main class="page-main">
+    <section class="page-intro container">
+      <span class="eyebrow">A few details, a clearer search</span>
+      <h1>Find scholarships that may fit you.</h1>
+      <p>Your profile stays in this browser. Matching is a guide only; it is not an eligibility decision.</p>
+    </section>
+    <div id="page-alerts" class="container" aria-live="polite"></div>
+    <section class="container questionnaire-layout">
+      <form id="profile-form" class="panel form-panel">
+        <div class="form-section-title"><span class="section-icon">01</span><div><h2>About you</h2><p>Choose the option that best describes you.</p></div></div>
+        <div class="form-grid">
+          <label class="field"><span>State or union territory <b>*</b></span><select name="state" required><option value="">Select your state</option></select></label>
+          <label class="field"><span>Category <b>*</b></span><select name="category" required><option value="">Select category</option><option>General</option><option>OBC</option><option>SC</option><option>ST</option><option>EWS</option><option>Minority</option></select></label>
+          <label class="field"><span>Gender <b>*</b></span><select name="gender" required><option value="">Select gender</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select></label>
+          <label class="field"><span>Course level <b>*</b></span><select name="courseLevel" required><option value="">Select course level</option><option>Class 11–12</option><option>Diploma</option><option>UG</option><option>PG</option><option>PhD</option></select></label>
+          <label class="field"><span>Stream <b>*</b></span><select name="stream" required><option value="">Select your stream</option><option>Science</option><option>Engineering</option><option>Arts</option><option>Commerce</option><option>Medical</option><option>Law</option><option>Other</option></select></label>
+          <label class="field"><span>Annual family income (₹) <b>*</b></span><input name="annualIncome" type="number" min="0" step="1" inputmode="numeric" placeholder="For example, 300000" required><small>Enter the amount in rupees.</small></label>
+          <label class="field"><span>Last examination percentage <b>*</b></span><input name="percentage" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="For example, 78" required></label>
+          <label class="field"><span>Do you have a disability? <b>*</b></span><select name="disability" required><option value="">Select an option</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Not sure / prefer not to say</option></select></label>
+        </div>
+        <div class="form-actions"><button class="button button-primary" type="submit">Find scholarships <span aria-hidden="true">→</span></button><span class="form-hint">Fields marked * are needed to compare your profile.</span></div>
+      </form>
+      <aside class="profile-aside">
+        <div class="aside-card"><span class="aside-icon">✦</span><h2>Your information stays yours</h2><p>This prototype stores your profile on this device only. It is not sent to a server.</p></div>
+        <div class="aside-card aside-note"><h3>Keep in mind</h3><p>A match is only a starting point. Scholarship rules may change, and this project uses sample records.</p><a href="browse.html" class="text-link">Browse sample listings <span aria-hidden="true">→</span></a></div>
+      </aside>
+    </section>
+    <section id="match-results" class="container results-section" hidden>
+      <div class="section-heading"><div><span class="eyebrow">Your results</span><h2>Opportunities to explore</h2><p id="results-intro"></p></div><button id="edit-profile" class="button button-secondary" type="button">Edit profile</button></div>
+      <div id="match-groups"></div>
+    </section>
+  </main>
+  <footer id="site-footer"></footer>
+  <script src="data/scholarships.js"></script><script src="js/data-store.js"></script><script src="js/matcher.js"></script><script src="js/app.js"></script><script src="js/pages.js"></script>
+</body>
+</html>
