@@ -266,22 +266,28 @@ h1 em, h2 em { color: var(--vermillion); font-weight: 500; }
 .teaser-line { fill: none; stroke: var(--forest); stroke-width: 1; opacity: .7; }
 .teaser-you { fill: var(--marigold); stroke: var(--surface-alt); stroke-width: 3; }
 .teaser-node { fill: var(--vermillion); stroke: var(--surface-alt); stroke-width: 2; }
-.constellation-teaser-art.is-assembling .teaser-line { stroke-dasharray: 1; stroke-dashoffset: 0; animation: atlas-line-build .38s cubic-bezier(.2,.8,.2,1) both; }
-.constellation-teaser-art.is-assembling .teaser-you { transform-box: fill-box; transform-origin: center; animation: atlas-core-arrival .32s cubic-bezier(.2,.8,.2,1) both; }
-.constellation-teaser-art.is-assembling .teaser-node { transform-box: fill-box; transform-origin: center; animation: atlas-node-arrival .32s cubic-bezier(.2,.8,.2,1) var(--assembly-delay) both; }
-.teaser-node-one { --assembly-x: -14px; --assembly-y: -13px; --assembly-delay: .04s; }
-.teaser-node-two { --assembly-x: 15px; --assembly-y: -17px; --assembly-delay: .10s; }
-.teaser-node-three { --assembly-x: 22px; --assembly-y: 13px; --assembly-delay: .16s; }
-.teaser-node-four { --assembly-x: -18px; --assembly-y: 12px; --assembly-delay: .22s; }
-.teaser-node-five { --assembly-x: -12px; --assembly-y: -19px; --assembly-delay: .28s; }
+.teaser-pulse { fill: none; stroke: var(--marigold); stroke-width: 1.5; opacity: 0; }
+.teaser-sweep line { stroke: var(--forest); stroke-width: 1.5; opacity: .4; }
+.constellation-teaser-art.is-assembling .teaser-line { stroke-dasharray: 1; stroke-dashoffset: 1; animation: atlas-line-build .78s cubic-bezier(.2,.8,.2,1) .38s both; }
+.constellation-teaser-art.is-assembling .teaser-you { transform-box: fill-box; transform-origin: center; animation: atlas-core-arrival .52s cubic-bezier(.2,.8,.2,1) both; }
+.constellation-teaser-art.is-assembling .teaser-pulse { transform-box: fill-box; transform-origin: center; animation: atlas-pulse 1.1s cubic-bezier(.2,.8,.2,1) both; }
+.constellation-teaser-art.is-assembling .teaser-sweep { transform-box: view-box; transform-origin: 50% 50%; animation: atlas-sweep 1.3s cubic-bezier(.2,.8,.2,1) both; }
+.constellation-teaser-art.is-assembling .teaser-node { transform-box: fill-box; transform-origin: center; animation: atlas-node-arrival .62s cubic-bezier(.2,.8,.2,1) var(--assembly-delay) both; }
+.teaser-node-one { --assembly-x: -72px; --assembly-y: -56px; --assembly-delay: .12s; }
+.teaser-node-two { --assembly-x: 76px; --assembly-y: -61px; --assembly-delay: .24s; }
+.teaser-node-three { --assembly-x: 78px; --assembly-y: 48px; --assembly-delay: .36s; }
+.teaser-node-four { --assembly-x: -74px; --assembly-y: 45px; --assembly-delay: .48s; }
+.teaser-node-five { --assembly-x: -58px; --assembly-y: -78px; --assembly-delay: .60s; }
 .constellation-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
 .constellation-actions .button { min-height: 48px; }
-.constellation-actions [aria-pressed="true"] { border-color: var(--forest); background: var(--forest-pale); color: var(--forest-deep); }
 @keyframes atlas-line-build { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes atlas-node-arrival { from { transform: translate(var(--assembly-x), var(--assembly-y)) scale(.35); opacity: 0; } to { transform: translate(0, 0) scale(1); opacity: 1; } }
-@keyframes atlas-core-arrival { from { transform: scale(.75); opacity: .55; } to { transform: scale(1); opacity: 1; } }
+@keyframes atlas-node-arrival { from { transform: translate(var(--assembly-x), var(--assembly-y)) scale(.12); opacity: 0; } 72% { transform: translate(0, 0) scale(1.18); opacity: 1; } to { transform: translate(0, 0) scale(1); opacity: 1; } }
+@keyframes atlas-core-arrival { from { transform: scale(.55); opacity: .45; } 72% { transform: scale(1.35); opacity: 1; } to { transform: scale(1); opacity: 1; } }
+@keyframes atlas-pulse { from { transform: scale(.2); opacity: .8; } to { transform: scale(7.5); opacity: 0; } }
+@keyframes atlas-sweep { from { transform: rotate(0deg); opacity: 0; } 12% { opacity: .7; } 88% { opacity: .5; } to { transform: rotate(360deg); opacity: 0; } }
 .constellation-teaser-inner h2 { margin: 5px 0; font-size: 31px; }
 .constellation-teaser-inner p { max-width: 590px; margin: 0; color: var(--muted); font-size: 14px; }
+.atlas-motion-status { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
 .closing-note { padding-block: 76px; background: var(--forest); color: var(--on-primary); text-align: center; }
 .closing-inner h2 { max-width: 680px; margin: 12px auto 21px; color: var(--white); font-size: clamp(33px, 4vw, 46px); }
 .closing-inner .eyebrow { color: var(--text-subtle); }

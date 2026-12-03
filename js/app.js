@@ -397,47 +397,50 @@
   }
 
   function initializeAtlasAssembly() {
-    const toggle = document.querySelector("[data-atlas-motion-toggle]");
-    if (!toggle) return;
-    const art = document.getElementById(toggle.getAttribute("aria-controls"));
+    const playButton = document.querySelector("[data-atlas-motion-play]");
+    if (!playButton) return;
+    const art = document.getElementById(playButton.getAttribute("aria-controls"));
     if (!art) return;
+    const status = document.querySelector("[data-atlas-motion-status]");
     let animationTimeout = 0;
+    let statusKey = "";
 
-    function setEnabled(enabled, persist) {
-      toggle.setAttribute("aria-pressed", String(enabled));
-      window.clearTimeout(animationTimeout);
-      art.classList.remove("is-assembling");
-      if (persist) {
-        try {
-          window.localStorage.setItem("schemesathi.atlas-motion", String(enabled));
-        } catch (error) {
-          window.dispatchEvent(new CustomEvent("schemesathi:storage-unavailable"));
-        }
+    function updateStatus(key) {
+      statusKey = key;
+      if (status && window.SchemeI18n) {
+        status.textContent = window.SchemeI18n.t(key);
+        status.hidden = false;
       }
-      if (!enabled || reducedMotion.matches) return;
-      window.requestAnimationFrame(() => {
-        if (toggle.getAttribute("aria-pressed") !== "true") return;
-        art.classList.add("is-assembling");
-        animationTimeout = window.setTimeout(() => art.classList.remove("is-assembling"), 900);
-      });
     }
 
-    toggle.addEventListener("click", () => {
-      setEnabled(toggle.getAttribute("aria-pressed") !== "true", true);
+    playButton.addEventListener("click", () => {
+      window.clearTimeout(animationTimeout);
+      art.classList.remove("is-assembling");
+      playButton.removeAttribute("aria-busy");
+      if (reducedMotion.matches) {
+        updateStatus("Reduced motion is enabled; showing the final constellation.");
+        return;
+      }
+      updateStatus("Gathering the markers and drawing routes…");
+      playButton.setAttribute("aria-busy", "true");
+      void art.getBoundingClientRect();
+      art.classList.add("is-assembling");
+      animationTimeout = window.setTimeout(() => {
+        art.classList.remove("is-assembling");
+        playButton.removeAttribute("aria-busy");
+        updateStatus("Constellation assembled.");
+      }, 1500);
     });
     reducedMotion.addEventListener("change", () => {
       if (!reducedMotion.matches) return;
       window.clearTimeout(animationTimeout);
       art.classList.remove("is-assembling");
+      playButton.removeAttribute("aria-busy");
+      updateStatus("Reduced motion is enabled; showing the final constellation.");
     });
-
-    let enabled = false;
-    try {
-      enabled = window.localStorage.getItem("schemesathi.atlas-motion") === "true";
-    } catch (error) {
-      window.dispatchEvent(new CustomEvent("schemesathi:storage-unavailable"));
-    }
-    setEnabled(enabled, false);
+    document.addEventListener("schemesathi:language-change", () => {
+      if (statusKey) updateStatus(statusKey);
+    });
   }
 
   function animateCounter(node, value) {
