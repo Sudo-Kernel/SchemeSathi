@@ -1,14 +1,20 @@
 # SchemeSathi
 
-Compare scholarship options with a clearer view of what fits.
+An explainable scholarship finder for students in India.
 
 [Open the live demo](https://sudo-kernel.github.io/SchemeSathi/)
 
 Scholarship details sit across NSP, SSP, AICTE and private portals, and the eligibility rules can be dense. SchemeSathi puts a student profile beside scholarship criteria, explains each result and links to the official source.
 
-| Homepage | Opportunity index |
-| --- | --- |
-| ![SchemeSathi homepage](docs/images/homepage.png) | ![SchemeSathi opportunity index](docs/images/browse.png) |
+### Phone screenshots
+
+**Homepage**
+
+![SchemeSathi homepage at phone width](docs/images/homepage.png)
+
+**Opportunity index**
+
+![SchemeSathi opportunity index at phone width](docs/images/browse.png)
 
 ## Try it
 
@@ -61,8 +67,8 @@ Vanilla HTML, CSS and JavaScript, SVG, no frameworks or build step, hosted on Gi
 ├── js/constellation.js        # Results constellation
 ├── js/i18n.js                 # English, Kannada and Hindi strings
 └── docs/images/
-    ├── homepage.png           # Current homepage capture
-    ├── browse.png             # Current opportunity-index capture
+    ├── homepage.png           # Phone-width homepage capture
+    ├── browse.png             # Phone-width opportunity-index capture
     └── schemesathi-architecture.svg # Data-flow diagram
 ```
 
