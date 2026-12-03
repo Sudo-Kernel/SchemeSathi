@@ -26,7 +26,7 @@
       });
     }());
   </script>
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body data-page="home">
   <header id="site-header"></header>
@@ -120,21 +120,25 @@
 
     <section class="constellation-teaser">
       <div class="container constellation-teaser-inner">
-        <svg class="constellation-teaser-art" viewBox="0 0 220 140" role="img" aria-labelledby="constellation-teaser-title">
+        <svg id="constellation-teaser-art" class="constellation-teaser-art" viewBox="0 0 220 140" role="img" aria-labelledby="constellation-teaser-title">
           <title id="constellation-teaser-title">A map of scholarship matches around your profile</title>
           <circle cx="110" cy="70" r="20" class="teaser-orbit"></circle>
           <circle cx="110" cy="70" r="42" class="teaser-orbit"></circle>
           <circle cx="110" cy="70" r="64" class="teaser-orbit"></circle>
-          <path d="M110 70L110 50M110 70L146 49M110 70L159 98M110 70L60 100M110 70L72 34" class="teaser-line"></path>
+          <path d="M110 70L110 50M110 70L146 49M110 70L159 98M110 70L60 100M110 70L72 34" class="teaser-line" pathLength="1"></path>
           <circle cx="110" cy="70" r="7" class="teaser-you"></circle>
-          <circle cx="110" cy="50" r="4" class="teaser-node"></circle>
-          <circle cx="146" cy="49" r="4" class="teaser-node"></circle>
-          <circle cx="159" cy="98" r="4" class="teaser-node"></circle>
-          <circle cx="60" cy="100" r="4" class="teaser-node"></circle>
-          <circle cx="72" cy="34" r="4" class="teaser-node"></circle>
+          <circle cx="110" cy="50" r="4" class="teaser-node teaser-node-one"></circle>
+          <circle cx="146" cy="49" r="4" class="teaser-node teaser-node-two"></circle>
+          <circle cx="159" cy="98" r="4" class="teaser-node teaser-node-three"></circle>
+          <circle cx="60" cy="100" r="4" class="teaser-node teaser-node-four"></circle>
+          <circle cx="72" cy="34" r="4" class="teaser-node teaser-node-five"></circle>
         </svg>
         <div><span class="eyebrow">A clearer way to compare</span><h2>Your scholarship constellation.</h2><p>See each opportunity by fit, with the criteria that matched, failed or still need checking.</p></div>
-        <a class="button button-ink" href="find.html">See your constellation <span aria-hidden="true">↗</span></a>
+        <div class="constellation-actions">
+          <button class="button button-outline" type="button" data-atlas-motion-toggle aria-pressed="false" aria-controls="constellation-teaser-art" aria-describedby="atlas-motion-description" data-i18n="Animate constellation">Animate constellation</button>
+          <a class="button button-ink" href="find.html">See your constellation <span aria-hidden="true">↗</span></a>
+        </div>
+        <span class="visually-hidden" id="atlas-motion-description" data-i18n="A decorative animation preview; it does not search for scholarships.">A decorative animation preview; it does not search for scholarships.</span>
       </div>
     </section>
 
@@ -146,8 +150,8 @@
   <script src="data/scholarships.js?v=3"></script>
   <script src="js/data-store.js?v=3"></script>
   <script src="js/matcher.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/app.js?v=4"></script>
   <script src="js/pages.js?v=3"></script>
-  <script src="js/i18n.js?v=3"></script>
+  <script src="js/i18n.js?v=4"></script>
 </body>
 </html>

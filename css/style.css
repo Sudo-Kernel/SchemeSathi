@@ -266,6 +266,20 @@ h1 em, h2 em { color: var(--vermillion); font-weight: 500; }
 .teaser-line { fill: none; stroke: var(--forest); stroke-width: 1; opacity: .7; }
 .teaser-you { fill: var(--marigold); stroke: var(--surface-alt); stroke-width: 3; }
 .teaser-node { fill: var(--vermillion); stroke: var(--surface-alt); stroke-width: 2; }
+.constellation-teaser-art.is-assembling .teaser-line { stroke-dasharray: 1; stroke-dashoffset: 0; animation: atlas-line-build .38s cubic-bezier(.2,.8,.2,1) both; }
+.constellation-teaser-art.is-assembling .teaser-you { transform-box: fill-box; transform-origin: center; animation: atlas-core-arrival .32s cubic-bezier(.2,.8,.2,1) both; }
+.constellation-teaser-art.is-assembling .teaser-node { transform-box: fill-box; transform-origin: center; animation: atlas-node-arrival .32s cubic-bezier(.2,.8,.2,1) var(--assembly-delay) both; }
+.teaser-node-one { --assembly-x: -14px; --assembly-y: -13px; --assembly-delay: .04s; }
+.teaser-node-two { --assembly-x: 15px; --assembly-y: -17px; --assembly-delay: .10s; }
+.teaser-node-three { --assembly-x: 22px; --assembly-y: 13px; --assembly-delay: .16s; }
+.teaser-node-four { --assembly-x: -18px; --assembly-y: 12px; --assembly-delay: .22s; }
+.teaser-node-five { --assembly-x: -12px; --assembly-y: -19px; --assembly-delay: .28s; }
+.constellation-actions { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.constellation-actions .button { min-height: 48px; }
+.constellation-actions [aria-pressed="true"] { border-color: var(--forest); background: var(--forest-pale); color: var(--forest-deep); }
+@keyframes atlas-line-build { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes atlas-node-arrival { from { transform: translate(var(--assembly-x), var(--assembly-y)) scale(.35); opacity: 0; } to { transform: translate(0, 0) scale(1); opacity: 1; } }
+@keyframes atlas-core-arrival { from { transform: scale(.75); opacity: .55; } to { transform: scale(1); opacity: 1; } }
 .constellation-teaser-inner h2 { margin: 5px 0; font-size: 31px; }
 .constellation-teaser-inner p { max-width: 590px; margin: 0; color: var(--muted); font-size: 14px; }
 .closing-note { padding-block: 76px; background: var(--forest); color: var(--on-primary); text-align: center; }
@@ -650,7 +664,7 @@ html.theme-transition::view-transition-old(root) { animation: none; }
   .route-section { padding-block: 53px; }.route-grid { grid-template-columns: 1fr; gap: 26px; }.route-intro { max-width: 500px; }
   .constellation-teaser-inner { grid-template-columns: 112px 1fr; gap: 15px; padding-block: 20px; }
   .constellation-teaser-art { width: 112px; }.constellation-teaser-inner h2 { font-size: 28px; }
-  .constellation-teaser-inner > .button { grid-column: 2; justify-self: start; }
+  .constellation-actions { grid-column: 2; justify-self: start; align-items: flex-start; }
   .closing-note { padding-block: 57px; }.closing-inner h2 { font-size: 34px; }
   .page-main { padding-bottom: 53px; }.page-intro { align-items: flex-start; padding-top: 38px; padding-bottom: 23px; }.page-intro h1 { font-size: clamp(34px, 9vw, 47px); }
   .page-index { display: none; }
@@ -680,7 +694,7 @@ html.theme-transition::view-transition-old(root) { animation: none; }
   .fact-item { gap: 5px; }.fact-item strong { font-size: 26px; }.fact-item > span:last-child { font-size: 10px; }
   .constellation-teaser-inner { grid-template-columns: 78px 1fr; gap: 12px; }
   .constellation-teaser-art { width: 78px; }.constellation-teaser-inner h2 { font-size: 24px; }
-  .constellation-teaser-inner > .button { grid-column: 2; justify-self: start; }
+  .constellation-actions { grid-column: 2; justify-self: start; align-items: flex-start; }
   .profile-aside { grid-template-columns: 1fr; }.aside-map { grid-column: auto; }
   .step-progress li { gap: 5px; }.step-progress li b { font-size: 10px; }.step-progress li:not(:last-child)::after { right: 4px; width: 16%; }
   .income-display { align-items: flex-start; flex-direction: column; gap: 2px; }.income-display output { font-size: 29px; }
@@ -709,6 +723,7 @@ html[data-language="hi"] h1, html[data-language="hi"] h2, html[data-language="hi
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
   .motion-ready .reveal, .motion-ready .reveal.is-revealed { transform: none !important; opacity: 1 !important; }
   .route-main { stroke-dashoffset: 0 !important; }
+  .constellation-teaser-art.is-assembling .teaser-line { stroke-dashoffset: 0; }
   ::view-transition-new(root), ::view-transition-old(root) { animation: none !important; }
 }
 @media print {

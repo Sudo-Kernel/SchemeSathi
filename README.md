@@ -31,7 +31,7 @@ Unknown criteria never count as a pass. Failed checks explain the specific gap b
 
 - Three-step profile with one-click Priya, Arjun and Meera examples.
 - Explainable criteria checks with missing information kept separate from failures.
-- Interactive scholarship constellation and grouped results.
+- Interactive scholarship constellation, grouped results and optional atlas assembly animation.
 - Search, filters and saved scholarships.
 - Scheme details, readiness checklist and print view.
 - Night Atlas dark theme and English, Kannada and Hindi interface.

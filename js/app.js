@@ -396,6 +396,50 @@
     observeReveals(document);
   }
 
+  function initializeAtlasAssembly() {
+    const toggle = document.querySelector("[data-atlas-motion-toggle]");
+    if (!toggle) return;
+    const art = document.getElementById(toggle.getAttribute("aria-controls"));
+    if (!art) return;
+    let animationTimeout = 0;
+
+    function setEnabled(enabled, persist) {
+      toggle.setAttribute("aria-pressed", String(enabled));
+      window.clearTimeout(animationTimeout);
+      art.classList.remove("is-assembling");
+      if (persist) {
+        try {
+          window.localStorage.setItem("schemesathi.atlas-motion", String(enabled));
+        } catch (error) {
+          window.dispatchEvent(new CustomEvent("schemesathi:storage-unavailable"));
+        }
+      }
+      if (!enabled || reducedMotion.matches) return;
+      window.requestAnimationFrame(() => {
+        if (toggle.getAttribute("aria-pressed") !== "true") return;
+        art.classList.add("is-assembling");
+        animationTimeout = window.setTimeout(() => art.classList.remove("is-assembling"), 900);
+      });
+    }
+
+    toggle.addEventListener("click", () => {
+      setEnabled(toggle.getAttribute("aria-pressed") !== "true", true);
+    });
+    reducedMotion.addEventListener("change", () => {
+      if (!reducedMotion.matches) return;
+      window.clearTimeout(animationTimeout);
+      art.classList.remove("is-assembling");
+    });
+
+    let enabled = false;
+    try {
+      enabled = window.localStorage.getItem("schemesathi.atlas-motion") === "true";
+    } catch (error) {
+      window.dispatchEvent(new CustomEvent("schemesathi:storage-unavailable"));
+    }
+    setEnabled(enabled, false);
+  }
+
   function animateCounter(node, value) {
     if (!node) return;
     const target = Number(value);
@@ -512,5 +556,6 @@
   window.addEventListener("schemesathi:storage-unavailable", () => {
     addAlert("Browser storage is unavailable. Changes work in this tab but will not persist after it closes.", "warning");
   });
+  initializeAtlasAssembly();
   window.SchemeUI = { element, validHttpUrl, addAlert, showToast, createScholarshipCard, formatAmount, formatList, observeReveals, animateCounter };
 }());
