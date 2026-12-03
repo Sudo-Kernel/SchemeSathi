@@ -12,6 +12,7 @@
     "Chandigarh", "Dadra and Nagar Haveli and Daman and Diu", "Delhi",
     "Jammu and Kashmir", "Ladakh", "Lakshadweep", "Puducherry"
   ];
+  let resultsRenderTimer = 0;
 
   function getRecords() {
     try {
@@ -33,16 +34,47 @@
     if (placeholder) select.options[0].textContent = placeholder;
   }
 
+  function deadlinePresentation(deadlineDate) {
+    const fallback = { label: "Deadline: see official notice", className: "deadline-chip" };
+    if (typeof deadlineDate !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(deadlineDate)) return fallback;
+    const parts = deadlineDate.split("-").map(Number);
+    const deadline = Date.UTC(parts[0], parts[1] - 1, parts[2]);
+    if (!Number.isFinite(deadline)) return fallback;
+    if (new Date(deadline).toISOString().slice(0, 10) !== deadlineDate) return fallback;
+    const today = new Date();
+    const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+    const days = Math.ceil((deadline - todayUtc) / 86400000);
+    return {
+      label: days < 0 ? "Closed" : "Closes in " + days + " days",
+      className: days >= 0 && days < 7 ? "deadline-chip deadline-soon" : "deadline-chip"
+    };
+  }
+
   function initHome() {
     const records = getRecords();
     if (!records) return;
     const total = document.querySelector('[data-stat="total"]');
     const providers = document.querySelector('[data-stat="providers"]');
-    SchemeUI.animateCounter(total, records.length);
-    SchemeUI.animateCounter(providers, new Set(records.map((record) => record.provider)).size);
-    SchemeUI.animateCounter(document.querySelector('[data-stat="states"]'), new Set(records.map((record) => record.state).filter((state) => state !== "All India")).size);
+    const statesCount = document.querySelector('[data-stat="states"]');
+    function countStats() {
+      SchemeUI.animateCounter(total, records.length);
+      SchemeUI.animateCounter(providers, new Set(records.map((record) => record.provider)).size);
+      SchemeUI.animateCounter(statesCount, new Set(records.map((record) => record.state).filter((state) => state !== "All India")).size);
+    }
+    const statsSection = document.querySelector(".facts-ribbon");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      countStats();
+    } else {
+      const statsObserver = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        countStats();
+        statsObserver.disconnect();
+      }, { threshold: 0.25 });
+      if (statsSection) statsObserver.observe(statsSection);
+      else countStats();
+    }
     const atlasRecordCount = document.getElementById("atlas-record-count");
-    if (atlasRecordCount) atlasRecordCount.textContent = "01 — " + String(records.length).padStart(2, "0") + " SAMPLE LISTINGS";
+    if (atlasRecordCount) atlasRecordCount.textContent = "01 — " + String(records.length).padStart(2, "0") + " SCHOLARSHIPS";
     const featured = $("#featured-list");
     records.slice(0, 3).forEach((record) => featured.append(SchemeUI.createScholarshipCard(record)));
     SchemeUI.observeReveals(document);
@@ -51,13 +83,45 @@
   function showMatchResults(profile, records) {
     const results = $("#match-results");
     const groups = $("#match-groups");
+    const constellation = $("#scheme-constellation");
+    const readout = $("#constellation-readout");
+    const constellationBlock = $(".constellation-block");
+    results.hidden = false;
+    groups.setAttribute("aria-busy", "true");
+    constellationBlock.setAttribute("aria-busy", "true");
     groups.replaceChildren();
-    // The matcher returns an explanation for every result so students can see unknowns and mismatches.
+    const skeletons = SchemeUI.element("div", "results-skeleton-grid");
+    skeletons.setAttribute("aria-hidden", "true");
+    for (let index = 0; index < 4; index += 1) {
+      const card = SchemeUI.element("div", "skeleton-card");
+      for (let line = 0; line < 4; line += 1) card.append(SchemeUI.element("span"));
+      skeletons.append(card);
+    }
+    groups.append(skeletons);
+    constellation.replaceChildren();
+    readout.textContent = "Reading your route across the listed schemes…";
+    if (resultsRenderTimer) window.clearTimeout(resultsRenderTimer);
+    resultsRenderTimer = window.setTimeout(() => {
+      groups.removeAttribute("aria-busy");
+      constellationBlock.removeAttribute("aria-busy");
+      renderMatchResults(profile, records);
+    }, 300);
+  }
+
+  function renderMatchResults(profile, records) {
+    const results = $("#match-results");
+    const groups = $("#match-groups");
+    groups.replaceChildren();
     const matches = SchemeMatcher.matchScholarships(records, profile);
     const headings = {
-      eligible: ["Eligible · demonstration only", "Only the fictional practice record can appear here."],
-      "possibly-eligible": ["Possibly eligible · verify first", "Unknown criteria and unverified source data remain visible."],
-      "not-matched": ["Not matched", "At least one known criterion does not match your profile."]
+      eligible: ["Strong match", "The represented criteria match your profile. Confirm full rules at the official source."],
+      "possibly-eligible": ["Partial match", "Some criteria are unknown or unverified."],
+      "not-matched": ["Not a match", "At least one known criterion does not match your profile."]
+    };
+    const statusNames = {
+      match: "matched",
+      unknown: "unknown",
+      fail: "not matched"
     };
 
     ["eligible", "possibly-eligible", "not-matched"].forEach((status) => {
@@ -76,33 +140,39 @@
         entries.forEach((match) => {
           const card = SchemeUI.createScholarshipCard(match.scholarship);
           card.classList.add("match-result-card", "status-" + status);
-          const score = SchemeUI.element("div", "match-score");
-          const scoreHead = SchemeUI.element("div", "match-score-head");
-          const knownScore = Math.round(match.score * 100);
-          scoreHead.append(SchemeUI.element("span", "", match.knownCount
-            ? "Known criteria alignment · " + match.knownCount + " compared"
-            : "No known criteria to compare"));
-          scoreHead.append(SchemeUI.element("strong", "", match.knownCount ? knownScore + "%" : "—"));
-          const track = SchemeUI.element("span", "score-track");
-          const fill = SchemeUI.element("span", "score-fill");
-          fill.style.width = "0%";
-          fill.setAttribute("aria-hidden", "true");
-          track.setAttribute("role", "img");
-          track.setAttribute("aria-label", knownScore + " percent of evaluated criteria match");
-          track.append(fill);
-          score.append(scoreHead, track);
-          card.append(score);
-          const explanation = SchemeUI.element("ul", "check-list match-checks");
+          const legacyMeta = card.querySelector(".card-meta");
+          if (legacyMeta) legacyMeta.remove();
+          const resultsMeta = SchemeUI.element("div", "match-record-meta");
+          resultsMeta.append(SchemeUI.element("span", "match-amount", match.scholarship.amount));
+          const deadline = deadlinePresentation(match.scholarship.deadlineDate);
+          resultsMeta.append(SchemeUI.element("span", deadline.className, deadline.label));
+          const verifiedDate = match.scholarship.eligibilityVerified === true &&
+            /^\d{4}-\d{2}-\d{2}$/.test(match.scholarship.lastVerified || "")
+            ? new Date(match.scholarship.lastVerified + "T00:00:00Z")
+            : null;
+          const verificationLabel = verifiedDate && !Number.isNaN(verifiedDate.valueOf())
+            ? "Verified " + new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(verifiedDate)
+            : "Unverified";
+          resultsMeta.append(SchemeUI.element("span",
+            match.scholarship.eligibilityVerified === true ? "verification-badge is-verified" : "verification-badge",
+            verificationLabel));
+          const criteriaStrip = SchemeUI.element("div", "criteria-strip");
+          criteriaStrip.setAttribute("role", "list");
+          criteriaStrip.setAttribute("aria-label", "Criteria checks for " + match.scholarship.name);
           match.checks.forEach((check) => {
-            const item = SchemeUI.element("li", "check-" + check.state);
-            const symbol = check.state === "match" ? "✓" : (check.state === "fail" ? "×" : "!");
-            item.append(SchemeUI.element("span", "check-symbol", symbol));
-            item.append(SchemeUI.element("span", "", check.label + (check.state === "match" ? " matches" : check.state === "fail" ? " does not match" : " unknown")));
-            explanation.append(item);
+            const segment = SchemeUI.element("span", "criteria-segment state-" + check.state);
+            const explanation = check.state === "match"
+              ? check.label + ": matched"
+              : check.state === "fail"
+                ? check.label + ": " + (check.gap || statusNames[check.state])
+                : check.label + ": " + (check.hint || statusNames[check.state]);
+            segment.title = explanation;
+            segment.setAttribute("role", "listitem");
+            segment.setAttribute("aria-label", explanation);
+            criteriaStrip.append(segment);
           });
-          card.append(explanation);
+          card.append(resultsMeta, criteriaStrip);
           list.append(card);
-          requestAnimationFrame(() => { fill.style.width = knownScore + "%"; });
         });
         section.append(list);
       }
@@ -110,6 +180,7 @@
     });
     $("#results-intro").textContent = "Results are sorted by known matching information. A listing is not an approval or guarantee.";
     results.hidden = false;
+    SchemeConstellation.render(matches, $("#scheme-constellation"), $("#constellation-readout"), $("#constellation-card"));
     SchemeUI.observeReveals(results);
   }
 
@@ -179,7 +250,7 @@
       incomeOverScale.hidden = value === "" || !Number.isFinite(numeric) || numeric <= 2000000;
     }
 
-    function setIncomeMode(choice) {
+    function setIncomeMode(choice, focusField) {
       const known = choice === "known";
       slider.disabled = !known;
       incomeInput.disabled = !known;
@@ -192,7 +263,7 @@
         incomeOverScale.hidden = true;
       } else {
         updateIncomeDisplay(incomeInput.value);
-        incomeInput.focus();
+        if (focusField !== false) incomeInput.focus();
       }
     }
 
@@ -239,6 +310,14 @@
       showMatchResults(existing, records);
     }
     setActiveStep(0, false);
+    const query = new URLSearchParams(window.location.search);
+    const requestedStep = Number(query.get("step"));
+    if (Number.isInteger(requestedStep) && requestedStep >= 0 && requestedStep < steps.length) {
+      setActiveStep(requestedStep, false);
+      const requestedField = query.get("field");
+      const field = requestedField ? form.elements.namedItem(requestedField) : null;
+      if (field && typeof field.focus === "function") requestAnimationFrame(() => field.focus());
+    }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -272,6 +351,42 @@
       } catch (error) {
         SchemeUI.addAlert("Your profile could not be saved in this browser: " + error.message, "error");
       }
+    });
+    const personas = {
+      priya: {
+        state: "Karnataka", category: "OBC", gender: "Female", courseLevel: "UG",
+        stream: "Engineering", annualIncome: 320000, percentage: 82, disability: false
+      },
+      arjun: {
+        state: "Karnataka", category: "General", gender: "Male", courseLevel: "UG",
+        stream: "Science", annualIncome: 400000, percentage: 91, disability: false
+      },
+      meera: {
+        state: "Maharashtra", category: "SC", gender: "Female", courseLevel: "Diploma",
+        stream: "Engineering", annualIncome: 180000, percentage: 68, disability: true
+      }
+    };
+    document.querySelectorAll("[data-persona]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const profile = personas[button.dataset.persona];
+        if (!profile) return;
+        Object.entries(profile).forEach(([key, value]) => {
+          if (key !== "annualIncome" && key !== "disability") form.elements.namedItem(key).value = String(value);
+        });
+        form.elements.namedItem("disability").value = profile.disability ? "yes" : "no";
+        form.querySelector('input[name="incomeChoice"][value="known"]').checked = true;
+        incomeInput.value = String(profile.annualIncome);
+        setIncomeMode("known", false);
+        updateIncomeDisplay(incomeInput.value);
+        setActiveStep(0, false);
+        try {
+          SchemeData.saveProfile(profile);
+          showMatchResults(profile, records);
+          $("#match-results").scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (error) {
+          SchemeUI.addAlert("This profile could not be saved in this browser: " + error.message, "error");
+        }
+      });
     });
     $("#edit-profile").addEventListener("click", () => {
       setActiveStep(0, false);
@@ -351,46 +466,187 @@
       return;
     }
 
+    const profile = SchemeData.getProfile() || {};
+    const evaluation = SchemeMatcher.evaluateScholarship(scholarship, profile);
+    const checks = evaluation.checks.slice();
+    if (scholarship.eligibilityVerified === true &&
+        !checks.some((check) => check.label === "Source verification")) {
+      checks.push({ label: "Source verification", state: "match" });
+    }
     const back = SchemeUI.element("a", "back-link", "← Back to browse");
     back.href = "browse.html";
     const header = SchemeUI.element("div", "details-header panel");
     const tags = SchemeUI.element("div", "card-topline");
     tags.append(SchemeUI.element("span", scholarship.isDemoOnly ? "tag tag-demo" : "tag", scholarship.isDemoOnly ? "DEMO ONLY" : scholarship.state));
-    tags.append(SchemeUI.element("span", scholarship.eligibilityVerified ? "status-badge status-demo" : "status-badge", scholarship.eligibilityVerified ? "Fictional demo criteria" : "Sample data · not verified"));
+    const verifiedDate = scholarship.eligibilityVerified === true &&
+      /^\d{4}-\d{2}-\d{2}$/.test(scholarship.lastVerified || "")
+      ? new Date(scholarship.lastVerified + "T00:00:00Z")
+      : null;
+    const verificationLabel = verifiedDate && !Number.isNaN(verifiedDate.valueOf())
+      ? "Verified " + new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(verifiedDate)
+      : "Unverified";
+    tags.append(SchemeUI.element("span",
+      scholarship.eligibilityVerified === true ? "status-badge is-verified" : "status-badge",
+      verificationLabel));
     header.append(tags, SchemeUI.element("h1", "", scholarship.name), SchemeUI.element("p", "detail-provider", scholarship.provider), SchemeUI.element("p", "detail-description", scholarship.description));
 
     const columns = SchemeUI.element("div", "details-columns");
     const main = SchemeUI.element("div", "details-main");
     const eligibility = SchemeUI.element("section", "panel detail-panel");
-    eligibility.append(SchemeUI.element("h2", "", "Eligibility information"));
-    const list = SchemeUI.element("dl", "detail-list");
-    appendDetailRow(list, "State / scope", scholarship.state || "Unknown");
-    appendDetailRow(list, "Categories", SchemeUI.formatList(scholarship.categories));
-    appendDetailRow(list, "Gender", scholarship.gender || "Unknown — check the official portal");
-    appendDetailRow(list, "Course levels", SchemeUI.formatList(scholarship.courseLevels));
-    appendDetailRow(list, "Streams", SchemeUI.formatList(scholarship.streams));
-    appendDetailRow(list, "Maximum family income", scholarship.maxFamilyIncome === null ? "Unknown — check the official portal" : "₹" + scholarship.maxFamilyIncome.toLocaleString("en-IN"));
-    appendDetailRow(list, "Minimum percentage", scholarship.minPercentage === null ? "Unknown — check the official portal" : scholarship.minPercentage + "%");
-    appendDetailRow(list, "Disability-only requirement", scholarship.disabilityOnly === null ? "Unknown — check the official portal" : scholarship.disabilityOnly ? "Yes" : "No");
-    eligibility.append(list);
+    eligibility.append(SchemeUI.element("h2", "", "Eligibility breakdown"));
+    const breakdown = SchemeUI.element("div", "eligibility-breakdown");
+    const stepFields = {
+      State: [0, "state"],
+      Category: [0, "category"],
+      Gender: [0, "gender"],
+      "Course level": [1, "courseLevel"],
+      Stream: [1, "stream"],
+      "Family income": [2, "incomeChoice"],
+      "Academic percentage": [1, "percentage"],
+      "Disability requirement": [2, "disability"]
+    };
+    const profileValues = {
+      State: profile.state,
+      Category: profile.category,
+      Gender: profile.gender,
+      "Course level": profile.courseLevel,
+      Stream: profile.stream,
+      "Family income": profile.annualIncome === null || profile.annualIncome === undefined
+        ? null : "₹" + Number(profile.annualIncome).toLocaleString("en-IN"),
+      "Academic percentage": profile.percentage === null || profile.percentage === undefined
+        ? null : profile.percentage + "%",
+      "Disability requirement": profile.disability === true ? "Yes" :
+        profile.disability === false ? "No" : null,
+      "Source verification": scholarship.eligibilityVerified === true ? "Verified" : "Not verified"
+    };
+    const requirements = {
+      State: scholarship.state || "No state restriction",
+      Category: Array.isArray(scholarship.categories) ? scholarship.categories.join(", ") : "No category restriction",
+      Gender: scholarship.gender || "Any gender",
+      "Course level": Array.isArray(scholarship.courseLevels) ? scholarship.courseLevels.join(", ") : "Not specified",
+      Stream: Array.isArray(scholarship.streams) ? scholarship.streams.join(", ") : "Not specified",
+      "Family income": scholarship.maxFamilyIncome === null || scholarship.maxFamilyIncome === undefined
+        ? "Not specified" : "Up to ₹" + Number(scholarship.maxFamilyIncome).toLocaleString("en-IN"),
+      "Academic percentage": scholarship.minPercentage === null || scholarship.minPercentage === undefined
+        ? "No minimum specified" : "At least " + scholarship.minPercentage + "%",
+      "Disability requirement": scholarship.disabilityOnly === true ? "Requires a student with a disability" :
+        scholarship.disabilityOnly === false ? "No disability restriction" : "Not specified",
+      "Source verification": "Current official notice"
+    };
+    const iconPaths = {
+      match: "M3 8l3.1 3.1L13 4.5",
+      unknown: "M8 4.2a3.1 3.1 0 0 1 3.1 3.1c0 2-3.1 2.3-3.1 4.1M8 14.2v.1",
+      fail: "M4.5 4.5l7 7m0-7l-7 7"
+    };
+    checks.forEach((check) => {
+      const row = SchemeUI.element("article", "eligibility-check state-" + check.state);
+      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      icon.setAttribute("viewBox", "0 0 16 16");
+      icon.setAttribute("role", "img");
+      icon.setAttribute("aria-label", check.state === "match" ? "Criterion matches" :
+        check.state === "fail" ? "Criterion does not match" : "Criterion needs checking");
+      const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      path.setAttribute("d", iconPaths[check.state]);
+      icon.append(path);
+      const content = SchemeUI.element("div", "eligibility-check-content");
+      content.append(SchemeUI.element("h3", "", check.label));
+      const yourValue = profileValues[check.label] || "Not provided";
+      const requiredValue = requirements[check.label] || "See official notice";
+      content.append(SchemeUI.element("p", "eligibility-values",
+        "You: " + yourValue + " · Required: " + requiredValue));
+      if (check.gap) {
+        content.append(SchemeUI.element("p", "eligibility-explanation is-gap", check.gap));
+      } else if (check.hint) {
+        const explanation = SchemeUI.element("p", "eligibility-explanation");
+        const stepField = stepFields[check.label];
+        if (stepField) {
+          const hintLink = SchemeUI.element("a", "detail-hint-link", check.hint);
+          hintLink.href = "find.html?step=" + stepField[0] + "&field=" +
+            encodeURIComponent(stepField[1]) + "#profile-form";
+          explanation.append(hintLink);
+        } else {
+          const sourceUrl = SchemeUI.validHttpUrl(scholarship.sourceUrl) ||
+            SchemeUI.validHttpUrl(scholarship.officialLink);
+          if (sourceUrl) {
+            const hintLink = SchemeUI.element("a", "detail-hint-link", check.hint);
+            hintLink.href = sourceUrl;
+            hintLink.target = "_blank";
+            hintLink.rel = "noopener noreferrer";
+            explanation.append(hintLink);
+          } else {
+            explanation.textContent = check.hint;
+          }
+        }
+        content.append(explanation);
+      }
+      row.append(icon, content);
+      breakdown.append(row);
+    });
+    eligibility.append(breakdown);
+    if (scholarship.criteriaNotes) {
+      const notes = SchemeUI.element("aside", "criteria-notes");
+      notes.append(SchemeUI.element("strong", "", "Also required"));
+      notes.append(SchemeUI.element("p", "", scholarship.criteriaNotes));
+      eligibility.append(notes);
+    }
     main.append(eligibility);
 
-    const docsPanel = SchemeUI.element("section", "panel detail-panel");
-    docsPanel.append(SchemeUI.element("h2", "", "Documents checklist"));
-    docsPanel.append(SchemeUI.element("p", "muted", "Checklist status is saved in this browser. Check the official notice for the actual required documents."));
+    const docsPanel = SchemeUI.element("section", "panel detail-panel readiness-panel");
+    docsPanel.append(SchemeUI.element("h2", "", "Application readiness"));
+    const readinessHeader = SchemeUI.element("div", "readiness-header");
+    const readiness = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    readiness.setAttribute("viewBox", "0 0 72 72");
+    readiness.setAttribute("class", "readiness-ring");
+    readiness.setAttribute("role", "img");
+    const readinessTrack = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    readinessTrack.setAttribute("class", "readiness-track");
+    readinessTrack.setAttribute("cx", "36");
+    readinessTrack.setAttribute("cy", "36");
+    readinessTrack.setAttribute("r", "28");
+    const readinessProgress = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+    readinessProgress.setAttribute("class", "readiness-progress");
+    readinessProgress.setAttribute("cx", "36");
+    readinessProgress.setAttribute("cy", "36");
+    readinessProgress.setAttribute("r", "28");
+    readinessProgress.setAttribute("transform", "rotate(-90 36 36)");
+    const circumference = 2 * Math.PI * 28;
+    readinessProgress.style.strokeDasharray = String(circumference);
+    const readinessValue = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    readinessValue.setAttribute("class", "readiness-value");
+    readinessValue.setAttribute("x", "36");
+    readinessValue.setAttribute("y", "40");
+    readinessValue.setAttribute("text-anchor", "middle");
+    readiness.append(readinessTrack, readinessProgress, readinessValue);
+    readinessHeader.append(readiness);
+    readinessHeader.append(SchemeUI.element("p", "muted", "Track the items you have prepared. Required documents vary by scheme."));
+    docsPanel.append(readinessHeader);
     const checklist = SchemeUI.element("div", "document-checklist");
-    // Each checkbox is saved under this scholarship's ID and restored on the next visit.
-    const previous = SchemeData.getChecklist(scholarship.id);
+    let previous = {};
+    try {
+      previous = SchemeData.getChecklist(scholarship.id);
+    } catch (error) {
+      SchemeUI.addAlert("Saved readiness checklist could not be read: " + error.message, "error");
+    }
+    const checklistItems = [];
+    function updateReadiness() {
+      const completed = checklistItems.filter((checkbox) => checkbox.checked).length;
+      const percent = checklistItems.length ? Math.round(completed / checklistItems.length * 100) : 0;
+      readinessProgress.style.strokeDashoffset = String(circumference * (1 - percent / 100));
+      readinessValue.textContent = percent + "%";
+      readiness.setAttribute("aria-label", "Application readiness: " + percent + " percent");
+    }
     scholarship.documents.forEach((documentName, index) => {
       const label = SchemeUI.element("label", "checklist-item");
       const checkbox = document.createElement("input");
       checkbox.type = "checkbox";
       checkbox.checked = Boolean(previous[index]);
+      checklistItems.push(checkbox);
       checkbox.addEventListener("change", () => {
-        const state = SchemeData.getChecklist(scholarship.id);
-        state[index] = checkbox.checked;
         try {
+          const state = SchemeData.getChecklist(scholarship.id);
+          state[index] = checkbox.checked;
           SchemeData.setChecklist(scholarship.id, state);
+          updateReadiness();
         } catch (error) {
           checkbox.checked = !checkbox.checked;
           SchemeUI.addAlert("Checklist could not be saved: " + error.message, "error");
@@ -400,6 +656,7 @@
       checklist.append(label);
     });
     docsPanel.append(checklist);
+    updateReadiness();
     main.append(docsPanel);
 
     const aside = SchemeUI.element("aside", "details-aside");
@@ -408,23 +665,59 @@
     action.append(SchemeUI.element("span", "eyebrow", "Award amount"));
     action.append(SchemeUI.element("p", "detail-highlight", SchemeUI.formatAmount(scholarship.amount)));
     action.append(SchemeUI.element("span", "eyebrow", "Application deadline"));
-    action.append(SchemeUI.element("p", "detail-highlight", scholarship.deadline));
-    action.append(SchemeUI.element("p", "verification-note", "Last verified: " + scholarship.lastVerified));
+    const deadline = deadlinePresentation(scholarship.deadlineDate);
+    action.append(SchemeUI.element("span", deadline.className, deadline.label));
     const officialUrl = SchemeUI.validHttpUrl(scholarship.officialLink);
-    if (officialUrl) {
-      const link = SchemeUI.element("a", "button button-primary button-full", "Apply on Official Website ↗");
-      link.href = officialUrl;
+    const noticeUrl = SchemeUI.validHttpUrl(scholarship.sourceUrl);
+    const primaryUrl = noticeUrl || officialUrl;
+    if (primaryUrl) {
+      const link = SchemeUI.element("a", "button button-primary button-full",
+        noticeUrl ? "Open official notice ↗" : "Open official scheme page ↗");
+      link.href = primaryUrl;
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       action.append(link);
+      if (noticeUrl && officialUrl && noticeUrl !== officialUrl) {
+        const homepage = SchemeUI.element("a", "text-link", "Official scheme homepage ↗");
+        homepage.href = officialUrl;
+        homepage.target = "_blank";
+        homepage.rel = "noopener noreferrer";
+        action.append(homepage);
+      }
     } else {
-      const unavailable = SchemeUI.element("p", "notice-muted", "No official link is available for this fictional practice record.");
+      const unavailable = SchemeUI.element("p", "notice-muted", "No official link is available.");
       action.append(unavailable);
     }
-    action.append(SchemeUI.element("p", "small-note", scholarship.isDemoOnly ? "This record is fictional. Do not apply." : "This prototype does not submit applications."));
+    const printButton = SchemeUI.element("button", "button button-outline button-full", "Print / Save as PDF");
+    printButton.type = "button";
+    printButton.addEventListener("click", () => window.print());
+    action.append(printButton);
+    action.append(SchemeUI.element("p", "small-note",
+      scholarship.isDemoOnly ? "Fictional practice record. Do not apply." : "This prototype does not submit applications."));
+    const plainUrl = noticeUrl || officialUrl;
+    if (plainUrl) action.append(SchemeUI.element("p", "print-official-url", "Official source: " + plainUrl));
     aside.append(action);
     columns.append(main, aside);
-    container.append(back, header, columns);
+    const savedProfile = SchemeUI.element("section", "print-profile-summary");
+    savedProfile.append(SchemeUI.element("h2", "", "Student profile"));
+    const profileRows = SchemeUI.element("dl", "detail-list");
+    const printedProfile = [
+      ["State", profile.state],
+      ["Category", profile.category],
+      ["Gender", profile.gender],
+      ["Course level", profile.courseLevel],
+      ["Stream", profile.stream],
+      ["Annual family income", profile.annualIncome === null || profile.annualIncome === undefined
+        ? "Not provided" : "₹" + Number(profile.annualIncome).toLocaleString("en-IN")],
+      ["Academic percentage", profile.percentage === null || profile.percentage === undefined
+        ? "Not provided" : profile.percentage + "%"],
+      ["Disability", profile.disability === true ? "Yes" : profile.disability === false ? "No" : "Not provided"]
+    ];
+    printedProfile.forEach(([label, value]) => appendDetailRow(profileRows, label, value || "Not provided"));
+    savedProfile.append(profileRows);
+    const printedDate = SchemeUI.element("p", "print-meta",
+      "Printed " + new Intl.DateTimeFormat("en-IN", { dateStyle: "long" }).format(new Date()));
+    container.append(back, header, savedProfile, columns, printedDate);
   }
 
   function initSaved() {
@@ -469,7 +762,8 @@
       body.replaceChildren();
       records.forEach((record) => {
         const row = document.createElement("tr");
-        [record.name, record.provider, record.state, record.eligibilityVerified ? "Demo record only" : "Sample · unverified"].forEach((text) => {
+        [record.name, record.provider, record.state,
+          record.eligibilityVerified ? "Verified · " + record.lastVerified : "Unverified"].forEach((text) => {
           row.append(SchemeUI.element("td", "", text));
         });
         const actions = document.createElement("td");
@@ -511,9 +805,13 @@
       fields.namedItem("minPercentage").value = record.minPercentage === null ? "" : record.minPercentage;
       fields.namedItem("disabilityOnly").value = record.disabilityOnly === null ? "" : String(record.disabilityOnly);
       fields.namedItem("amount").value = record.amount;
+      fields.namedItem("amountValue").value = record.amountValue === null ? "" : record.amountValue;
       fields.namedItem("deadline").value = record.deadline;
+      fields.namedItem("deadlineDate").value = record.deadlineDate || "";
       fields.namedItem("documents").value = record.documents.join("\n");
       fields.namedItem("officialLink").value = record.officialLink;
+      fields.namedItem("sourceUrl").value = record.sourceUrl || "";
+      fields.namedItem("criteriaNotes").value = record.criteriaNotes;
       fields.namedItem("description").value = record.description;
       $("#record-form-title").textContent = "Edit scholarship";
       form.hidden = false;
@@ -526,19 +824,37 @@
       renderRows();
     }
 
-    if (sessionStorage.getItem("schemesathi.admin.demo") === "true") openDashboard();
+    let adminSessionOpen = false;
+    function readAdminSession() {
+      try {
+        adminSessionOpen = sessionStorage.getItem("schemesathi.admin.demo") === "true";
+      } catch (error) {
+        SchemeUI.addAlert("Session storage is unavailable; the data desk will stay open only in this tab.", "warning");
+      }
+      return adminSessionOpen;
+    }
+    function writeAdminSession(open) {
+      adminSessionOpen = open;
+      try {
+        if (open) sessionStorage.setItem("schemesathi.admin.demo", "true");
+        else sessionStorage.removeItem("schemesathi.admin.demo");
+      } catch (error) {
+        SchemeUI.addAlert("Session storage is unavailable; the data desk will stay open only in this tab.", "warning");
+      }
+    }
+    if (readAdminSession()) openDashboard();
     pinForm.addEventListener("submit", (event) => {
       event.preventDefault();
       if ($("#admin-pin").value !== "1234") {
         SchemeUI.addAlert("That PIN is not correct. Use the college demo PIN shown above.", "error");
         return;
       }
-      sessionStorage.setItem("schemesathi.admin.demo", "true");
+      writeAdminSession(true);
       $("#admin-pin").value = "";
       openDashboard();
     });
     $("#admin-logout").addEventListener("click", () => {
-      sessionStorage.removeItem("schemesathi.admin.demo");
+      writeAdminSession(false);
       dashboard.hidden = true;
       login.hidden = false;
       form.hidden = true;
@@ -547,7 +863,9 @@
       form.reset();
       form.elements.namedItem("id").value = "";
       form.elements.namedItem("amount").value = "Check official portal";
+      form.elements.namedItem("amountValue").value = "";
       form.elements.namedItem("deadline").value = "Check official portal";
+      form.elements.namedItem("deadlineDate").value = "";
       $("#record-form-title").textContent = "Add scholarship";
       form.hidden = false;
       form.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -579,9 +897,13 @@
         documents: data.get("documents").split("\n").map((item) => item.trim()).filter(Boolean),
         officialLink: data.get("officialLink").trim(),
         description: data.get("description").trim(),
-        eligibilityVerified: previous ? previous.eligibilityVerified : false,
-        lastVerified: previous ? previous.lastVerified : "Not verified",
-        isDemoOnly: previous ? previous.isDemoOnly : false
+        amountValue: data.get("amountValue") === "" ? null : Number(data.get("amountValue")),
+        deadlineDate: data.get("deadlineDate") || null,
+        criteriaNotes: data.get("criteriaNotes").trim(),
+        sourceUrl: data.get("sourceUrl").trim() || null,
+        eligibilityVerified: false,
+        lastVerified: null,
+        isDemoOnly: false
       };
       try {
         SchemeData.validateScholarship(record);
@@ -624,9 +946,10 @@
         try {
           const imported = JSON.parse(String(reader.result));
           if (!Array.isArray(imported)) throw new Error("The JSON file must contain a list of scholarships.");
-          imported.forEach(SchemeData.validateScholarship);
-          SchemeData.saveScholarships(imported);
-          records = imported;
+          const normalized = imported.map(SchemeData.normalizeScholarship);
+          normalized.forEach(SchemeData.validateScholarship);
+          SchemeData.saveScholarships(normalized);
+          records = normalized;
           form.hidden = true;
           renderRows();
           SchemeUI.addAlert("Imported " + records.length + " scholarship records.", "success");

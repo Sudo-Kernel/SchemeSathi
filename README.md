@@ -1,103 +1,82 @@
 # SchemeSathi
 
-SchemeSathi is a small static prototype for students exploring scholarships and government education schemes in India. It compares a locally stored student profile with a sample dataset, explains what is known or missing, and points students to official sources for verification.
+Compare scholarship options with a clearer view of what fits.
 
-> **Prototype with sample data. Always verify scholarship details and eligibility on the official portal.**
+[Open the live demo](https://sudo-kernel.github.io/SchemeSathi/)
 
-## Why this project exists
+Scholarship details sit across NSP, SSP, AICTE and private portals, and the eligibility rules can be dense. SchemeSathi puts a student profile beside scholarship criteria, explains each result and links to the official source.
 
-Finding education support can mean searching across different providers and scheme portals. SchemeSathi demonstrates one simple starting point: keep a student's search details together, compare them carefully with a set of listings, and make uncertainty visible instead of promising an award.
-
-This is a college IDTL project, not an official scholarship service.
-
-## What it includes
-
-- An editorial-style opportunity map introducing the student journey.
-- An optional **Discovery Swarm** visual simulation. Its agents are animated page markers only: they do not search the web, contact a database, read profile answers or make eligibility decisions.
-- A three-step student profile with progress, back/continue controls and saved profile values.
-- A synchronized annual-income slider and manual rupee entry. The slider covers ₹0–₹20,00,000; manual entry can exceed ₹20 lakh. “Not sure / prefer not to say” is stored as `null`, never as zero.
-- Search and combined state, provider, course, category and gender filters.
-- Explanatory match groups and a visual **known criteria alignment** indicator. It is not a probability or confirmed eligibility score.
-- Scholarship details, an official-portal link and a locally saved document checklist.
-- A local administrator demo for adding, editing, deleting, importing, exporting and resetting sample records.
-- Responsive layouts, keyboard focus states and reduced-motion support.
-
-## Screenshots
-
-These are captures of the running application, not mockups:
-
-| Page | Screenshot |
+| Homepage | Opportunity index |
 | --- | --- |
-| Home | ![SchemeSathi homepage](docs/images/homepage.png) |
-| Questionnaire | ![SchemeSathi questionnaire](docs/images/questionnaire.png) |
-| Browse | ![SchemeSathi scholarship browser](docs/images/browse.png) |
-| Matching results | ![SchemeSathi matching results](docs/images/matching-results.png) |
-| Admin dashboard | ![SchemeSathi admin dashboard](docs/images/admin-dashboard.png) |
+| ![SchemeSathi homepage](docs/images/homepage.png) | ![SchemeSathi opportunity index](docs/images/browse.png) |
 
-## Architecture
+## Try it
 
-![SchemeSathi data flow: student profile, matcher, scholarship dataset, results and official portal](docs/images/schemesathi-architecture.svg)
+1. Open **Find opportunities** and choose Priya, Arjun or Meera to load a sample student profile.
+2. Read the match explanations, then explore the constellation above the results. Select a scheme to open its details.
+3. Switch to Night Atlas with the theme button, or change the interface language to English, ಕನ್ನಡ or हिंदी.
+4. Press **Ctrl+K** (or **⌘K** on Mac) to search schemes and open common actions.
 
-The static pages share the same classic scripts: `data-store.js` owns browser persistence, `matcher.js` compares profile criteria, `app.js` provides shared UI and motion helpers, and `pages.js` wires the page interactions. The starter records are loaded from `data/scholarships.js`; the site does not fetch local JSON or call a backend.
+## How matching works
 
-## Eligibility matching
+| Result | Meaning | Example |
+| --- | --- | --- |
+| Strong match | Verified criteria have no known conflicts with the profile. | Priya fits the modeled gender, course and income rules for AICTE Pragati. |
+| Partial match | Some information is missing, or the listing is unverified. | A missing percentage leaves a percentage rule unknown. |
+| Not a match | A known criterion conflicts with the profile. | Income is above a scheme's stated limit. |
 
-The matcher compares state, category, gender, course level, stream, annual family income, examination percentage and disability requirements. A known mismatch is shown as **Not matched**. Missing profile values and unknown record criteria stay marked unknown; they do not count as a successful match.
+Unknown criteria never count as a pass. Failed checks explain the specific gap between the profile and the rule.
 
-The nine real-world opportunity names in the starter dataset are examples, not verified or necessarily active listings. Their criteria are unknown, and unknown amounts and dates say “Check official portal”. The only record that can show **Eligible** is the explicitly fictional `DEMO ONLY` record. Never use these prototype results as an application decision.
+## Features
 
-## Run locally
+- Three-step profile with one-click Priya, Arjun and Meera examples.
+- Explainable criteria checks with missing information kept separate from failures.
+- Interactive scholarship constellation and grouped results.
+- Search, filters and saved scholarships.
+- Scheme details, readiness checklist and print view.
+- Night Atlas dark theme and English, Kannada and Hindi interface.
+- Keyboard command palette, focus states and reduced-motion support.
+- Browser storage keeps the profile, saved schemes and checklist on this device.
 
-The site is plain static HTML, CSS and JavaScript. No Python, Node.js, npm, build step or installation is required. Open `index.html` in a current desktop or mobile browser. If a browser blocks local-file storage, publish the folder on GitHub Pages or another static host; browser storage is then scoped to that site's origin.
+## Built with
 
-## Demonstrate the application
+Vanilla HTML, CSS and JavaScript, SVG, no frameworks or build step, hosted on GitHub Pages.
 
-1. On the homepage, open **Map my opportunities** and complete each profile step.
-2. Try the income slider, enter an amount above ₹20 lakh, then choose “Not sure / prefer not to say” and check the saved profile behavior.
-3. Review the matching explanations. The DEMO ONLY record is fictional; real sample records remain unverified.
-4. Open **Opportunity index**, combine filters, save a listing, and return to **Saved routes**.
-5. Open a listing, check a document and reload to see the checklist persist.
-6. On **Data desk**, enter demo PIN `1234` to try local record management and JSON import/export. This PIN is visible in source code and is not security.
-7. From the homepage, run **Discovery Swarm**. Stop or restart it; its HUD states that the motion is simulated.
-
-## Repository map
+## Project structure
 
 ```text
 .
-├── index.html
-├── find.html
-├── browse.html
-├── details.html
-├── saved.html
-├── admin.html
-├── css/style.css
-├── data/scholarships.js
-├── js/
-│   ├── app.js
-│   ├── data-store.js
-│   ├── matcher.js
-│   └── pages.js
+├── index.html                 # Homepage and constellation preview
+├── find.html                  # Student profile and match results
+├── browse.html                # Searchable scholarship index
+├── details.html               # Scheme criteria and application readiness
+├── saved.html                 # Saved scholarships
+├── admin.html                 # Local data desk
+├── css/style.css              # Themes, layout and responsive styles
+├── data/scholarships.js       # Starter scholarship records
+├── js/app.js                  # Shared navigation, theme and commands
+├── js/data-store.js           # Browser storage and record handling
+├── js/matcher.js              # Eligibility checks and result ordering
+├── js/pages.js                # Page rendering and interactions
+├── js/constellation.js        # Results constellation
+├── js/i18n.js                 # English, Kannada and Hindi strings
 └── docs/images/
-    ├── schemesathi-architecture.svg
-    ├── homepage.png
-    ├── questionnaire.png
-    ├── browse.png
-    ├── matching-results.png
-    └── admin-dashboard.png
+    ├── homepage.png           # Current homepage capture
+    ├── browse.png             # Current opportunity-index capture
+    └── schemesathi-architecture.svg # Data-flow diagram
 ```
 
-## Current limitations
+## Data
 
-- Listings are hand-written sample data, not a maintained feed. Scheme rules, eligibility, amounts, deadlines and documents must be checked with the provider.
-- Profile-based matching is educational guidance, not an official determination. “Known criteria alignment” only counts comparisons represented in the local record.
-- Profile, saved items, checklists and admin changes live in this browser's `localStorage`; they are not synchronized or backed up.
-- The admin PIN is a classroom demo gate, not authentication. There is no real application submission or account system.
-- Discovery Swarm is a finite visual simulation. It does not use AI, perform a search or access profile information.
+The dataset links to official scheme notices and portals; verified records model the criteria supplied for this demo. Rules, amounts and deadlines can change each year, so confirm current details on the official portal before applying. SchemeSathi is a college IDTL project and is not affiliated with any provider.
 
-## Future scope
+## Roadmap
 
-A verified data-maintenance process, multilingual content, deadline reminders, and an authenticated backend with a database could extend this prototype. Any real eligibility service would need current official data, privacy safeguards and careful validation.
+- Build a verified data update pipeline.
+- Add deadline reminders.
+- Cover more states and languages.
+- Add a backend with student accounts.
 
-## Credits
+## Team
 
-The opportunity-map illustration, architecture diagram, typography/layout system and Discovery Swarm simulation are original project assets implemented in SVG, CSS and vanilla JavaScript. Scholarship-provider names and the example portal URLs in the dataset refer to their respective organizations; SchemeSathi is not affiliated with or endorsed by them.
+Built by the Sudo-Kernel team for IDTL, [college name], 2026.

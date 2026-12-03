@@ -8,6 +8,8 @@
     saved: "schemesathi.saved.v1",
     checklist: "schemesathi.checklist.v1"
   };
+  const memory = new Map();
+  let storageWarningSent = false;
 
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
@@ -25,6 +27,35 @@
     return value === null || (typeof value === "number" && Number.isFinite(value) && value >= 0);
   }
 
+  function isIsoDate(value) {
+    if (value === null) return true;
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    try {
+      return new Date(value + "T00:00:00Z").toISOString().slice(0, 10) === value;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function warnStorageUnavailable() {
+    if (storageWarningSent) return;
+    storageWarningSent = true;
+    window.dispatchEvent(new CustomEvent("schemesathi:storage-unavailable"));
+  }
+
+  function normalizeScholarship(record) {
+    if (!record || typeof record !== "object" || Array.isArray(record)) return record;
+    return {
+      ...record,
+      amountValue: record.amountValue === undefined ? null : record.amountValue,
+      deadlineDate: record.deadlineDate === undefined ? null : record.deadlineDate,
+      sourceUrl: record.sourceUrl === undefined ? null : record.sourceUrl,
+      lastVerified: record.lastVerified === undefined || record.lastVerified === "Not verified" ? null : record.lastVerified,
+      criteriaNotes: record.criteriaNotes === undefined ? "" : record.criteriaNotes,
+      isDemoOnly: record.isDemoOnly === true
+    };
+  }
+
   // Validate both imported and saved records before the UI uses their content.
   function validateScholarship(record) {
     if (!record || typeof record !== "object" || Array.isArray(record)) {
@@ -33,12 +64,15 @@
 
     const textFields = [
       "id", "name", "provider", "state", "amount", "deadline",
-      "description", "lastVerified"
+      "description"
     ];
     if (!textFields.every((field) => isText(record[field]) && record[field].trim())) {
       throw new Error("A scholarship is missing a required text field.");
     }
-    if (!isText(record.officialLink)) throw new Error("The official website URL must be text.");
+    if (!isText(record.criteriaNotes) || !isText(record.officialLink) ||
+        !(record.sourceUrl === null || isText(record.sourceUrl))) {
+      throw new Error("Official website and source URLs must be text or unknown.");
+    }
     if (!isStringListOrUnknown(record.categories) ||
         !isStringListOrUnknown(record.courseLevels) ||
         !isStringListOrUnknown(record.streams)) {
@@ -48,26 +82,23 @@
       throw new Error("Gender must be text or unknown (null).");
     }
     if (!isNullableNumber(record.maxFamilyIncome) || !isNullableNumber(record.minPercentage) ||
+        !isNullableNumber(record.amountValue) ||
         (record.minPercentage !== null && record.minPercentage > 100) ||
-        !(record.disabilityOnly === null || typeof record.disabilityOnly === "boolean")) {
-      throw new Error("Income, percentage or disability criteria have an invalid value.");
+        !(record.disabilityOnly === null || typeof record.disabilityOnly === "boolean") ||
+        !isIsoDate(record.deadlineDate) || !isIsoDate(record.lastVerified)) {
+      throw new Error("Income, percentage, amount, date or disability data has an invalid value.");
     }
     if (!Array.isArray(record.documents) || !record.documents.every(isText)) {
       throw new Error("Documents must be a list of text.");
     }
-    if (typeof record.eligibilityVerified !== "boolean" || typeof record.isDemoOnly !== "boolean") {
+    if (typeof record.eligibilityVerified !== "boolean" ||
+        (record.isDemoOnly !== undefined && typeof record.isDemoOnly !== "boolean")) {
       throw new Error("Verification flags must be true or false.");
     }
-    if (record.isDemoOnly && !record.name.startsWith("DEMO ONLY:")) {
-      throw new Error("A fictional record must have a name beginning with “DEMO ONLY:”.");
-    }
-    if (record.eligibilityVerified && !record.isDemoOnly) {
-      throw new Error("Sample opportunities cannot be marked eligible as verified.");
-    }
-    if (record.officialLink) {
+    if (record.officialLink || record.sourceUrl) {
       let url;
       try {
-        url = new URL(record.officialLink);
+        url = new URL(record.sourceUrl || record.officialLink);
       } catch (error) {
         throw new Error("The official website URL is invalid.");
       }
@@ -79,8 +110,14 @@
   }
 
   function readJson(key, fallback) {
-    const raw = localStorage.getItem(key);
-    if (raw === null) return clone(fallback);
+    let raw;
+    try {
+      raw = localStorage.getItem(key);
+    } catch (error) {
+      warnStorageUnavailable();
+      return memory.has(key) ? clone(memory.get(key)) : clone(fallback);
+    }
+    if (raw === null) return memory.has(key) ? clone(memory.get(key)) : clone(fallback);
     try {
       return JSON.parse(raw);
     } catch (error) {
@@ -88,9 +125,23 @@
     }
   }
 
+  function writeJson(key, value) {
+    const serialized = JSON.stringify(value);
+    try {
+      localStorage.setItem(key, serialized);
+      memory.set(key, clone(value));
+    } catch (error) {
+      memory.set(key, clone(value));
+      warnStorageUnavailable();
+    }
+  }
+
   function getScholarships() {
-    const records = readJson(KEYS.scholarships, window.SchemeSathiDefaults);
-    if (!Array.isArray(records)) throw new Error("Saved scholarship data is not a list. Reset it from the admin page.");
+    const stored = readJson(KEYS.scholarships, window.SchemeSathiDefaults);
+    if (!Array.isArray(stored)) throw new Error("Saved scholarship data is not a list. Reset it from the admin page.");
+    const records = stored
+      .filter((record) => !(record && (record.isDemoOnly || String(record.name || "").startsWith("DEMO ONLY:"))))
+      .map(normalizeScholarship);
     records.forEach(validateScholarship);
     const ids = new Set(records.map((record) => record.id));
     if (ids.size !== records.length) throw new Error("Saved scholarship data contains duplicate IDs.");
@@ -99,10 +150,11 @@
 
   function saveScholarships(records) {
     if (!Array.isArray(records)) throw new Error("Scholarships must be provided as a list.");
-    records.forEach(validateScholarship);
-    const ids = new Set(records.map((record) => record.id));
-    if (ids.size !== records.length) throw new Error("Scholarship IDs must be unique.");
-    localStorage.setItem(KEYS.scholarships, JSON.stringify(records));
+    const normalized = records.map(normalizeScholarship);
+    normalized.forEach(validateScholarship);
+    const ids = new Set(normalized.map((record) => record.id));
+    if (ids.size !== normalized.length) throw new Error("Scholarship IDs must be unique.");
+    writeJson(KEYS.scholarships, normalized);
   }
 
   function resetScholarships() {
@@ -115,7 +167,7 @@
   }
 
   function saveProfile(profile) {
-    localStorage.setItem(KEYS.profile, JSON.stringify(profile));
+    writeJson(KEYS.profile, profile);
   }
 
   function getSaved() {
@@ -127,7 +179,7 @@
   function toggleSaved(id) {
     const saved = getSaved();
     const next = saved.includes(id) ? saved.filter((item) => item !== id) : saved.concat(id);
-    localStorage.setItem(KEYS.saved, JSON.stringify(next));
+    writeJson(KEYS.saved, next);
     return next;
   }
 
@@ -142,7 +194,7 @@
   function setChecklist(id, checklist) {
     const allLists = readJson(KEYS.checklist, {});
     allLists[id] = checklist;
-    localStorage.setItem(KEYS.checklist, JSON.stringify(allLists));
+    writeJson(KEYS.checklist, allLists);
   }
 
   window.SchemeData = {
@@ -150,11 +202,13 @@
     saveScholarships,
     resetScholarships,
     validateScholarship,
+    normalizeScholarship,
     getProfile,
     saveProfile,
     getSaved,
     toggleSaved,
     getChecklist,
-    setChecklist
+    setChecklist,
+    isStoragePersistent: () => !storageWarningSent
   };
 }());

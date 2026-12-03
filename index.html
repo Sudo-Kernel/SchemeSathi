@@ -4,9 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Trace a clearer path through scholarships and education schemes with SchemeSathi.">
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#f7f5ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1014" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SchemeSathi — Scholarship route finder">
+  <meta property="og:description" content="Explore scholarships and education schemes with an explainable profile matcher.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' style='color-scheme:light dark'%3E%3Ccircle cx='32' cy='32' r='30' fill='light-dark(%23315d49,%234fd1b5)'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='42' font-weight='700' fill='light-dark(%23fff,%230b1014)'%3ES%3C/text%3E%3C/svg%3E">
   <title>SchemeSathi — Find your way forward</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <script>
+    (function () {
+      var theme = "";
+      try {
+        theme = localStorage.getItem("schemesathi.theme") || "";
+      } catch (error) {}
+      if (theme !== "dark" && theme !== "light") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+        meta.content = theme === "dark" ? "#0b1014" : "#f7f5ee";
+      });
+    }());
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body data-page="home">
   <header id="site-header"></header>
@@ -31,10 +51,10 @@
             <desc id="atlas-desc">A student's profile connects across a branching path to scholarships and education schemes.</desc>
             <defs>
               <pattern id="map-grid" width="32" height="32" patternUnits="userSpaceOnUse">
-                <circle cx="1" cy="1" r="1" fill="#75836e" opacity=".22"></circle>
+                <circle cx="1" cy="1" r="1" fill="var(--map-dot)" opacity=".22"></circle>
               </pattern>
               <marker id="path-arrow" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-                <path d="M0 0L7 3.5L0 7" fill="none" stroke="#a94732" stroke-width="1.3"></path>
+                <path d="M0 0L7 3.5L0 7" fill="none" stroke="var(--vermillion)" stroke-width="1.3"></path>
               </marker>
             </defs>
             <path class="map-paper" d="M38 43Q153 8 277 42T568 33L599 387Q459 437 331 407T54 427Z"></path>
@@ -49,15 +69,15 @@
             <circle class="map-point point-student" cx="139" cy="245" r="7"></circle>
             <circle class="map-point" cx="292" cy="170" r="5"></circle>
             <circle class="map-point" cx="310" cy="204" r="5"></circle>
-            <circle class="map-point point-opportunity" cx="443" cy="133" r="7"></circle>
-            <circle class="map-point point-opportunity" cx="421" cy="98" r="5"></circle>
-            <circle class="map-point point-opportunity" cx="460" cy="303" r="6"></circle>
+            <path class="map-point point-opportunity" d="M443 123l2.8 7.2 7.2 2.8-7.2 2.8-2.8 7.2-2.8-7.2-7.2-2.8 7.2-2.8z"></path>
+            <path class="map-point point-opportunity" d="M421 90l2.3 5.7 5.7 2.3-5.7 2.3-2.3 5.7-2.3-5.7-5.7-2.3 5.7-2.3z"></path>
+            <path class="map-point point-opportunity" d="M460 294l2.7 6.3 6.3 2.7-6.3 2.7-2.7 6.3-2.7-6.3-6.3-2.7 6.3-2.7z"></path>
             <circle class="map-point" cx="145" cy="112" r="5"></circle>
             <path class="map-river" d="M103 378Q172 335 190 289T255 225"></path>
             <text class="map-label" x="90" y="278">YOUR START</text>
             <text class="map-label map-label-accent" x="449" y="120">NEW PATH</text>
             <text class="map-coord" x="74" y="76">INDIA · EDUCATION ATLAS</text>
-            <text class="map-coord" x="474" y="375">01 / 10 OPPORTUNITIES</text>
+            <text class="map-coord" x="474" y="375">01 / 15 OPPORTUNITIES</text>
           </svg>
           <div class="map-ticket ticket-profile"><span class="ticket-icon">01</span><span><b>Your profile</b><small>Start where you are</small></span></div>
           <div class="map-ticket ticket-route"><span class="ticket-icon ticket-icon-green">↗</span><span><b>Possible routes</b><small>Follow what fits</small></span></div>
@@ -65,22 +85,22 @@
           <span class="stage-caption">A student-first guide to education support</span>
         </div>
       </div>
-      <div class="container hero-bottomline"><span>EXPLORE WITH CLARITY</span><span class="bottomline-track"></span><span id="atlas-record-count">01 — 10 SAMPLE LISTINGS</span></div>
+      <div class="container hero-bottomline"><span>EXPLORE WITH CLARITY</span><span class="bottomline-track"></span><span id="atlas-record-count">01 — 15 SCHOLARSHIPS</span></div>
     </section>
 
     <section class="facts-ribbon" aria-label="Project facts">
       <div class="container facts-grid">
-        <div class="fact-item"><span class="fact-index">A.</span><strong data-stat="total">—</strong><span>sample listings</span></div>
+        <div class="fact-item"><span class="fact-index">A.</span><strong data-stat="total">—</strong><span>scholarships &amp; schemes</span></div>
         <div class="fact-item"><span class="fact-index">B.</span><strong data-stat="providers">—</strong><span>providers represented</span></div>
-        <div class="fact-item"><span class="fact-index">C.</span><strong data-stat="states">—</strong><span>states in the sample</span></div>
-        <p>Sample data only. Always verify current details with the official provider.</p>
+        <div class="fact-item"><span class="fact-index">C.</span><strong data-stat="states">—</strong><span>states represented</span></div>
+        <p>Compare what is known, then review each official notice.</p>
       </div>
     </section>
 
     <section class="section field-guide-section">
       <div class="container">
         <div class="section-heading field-heading">
-          <div><span class="eyebrow">Selected routes</span><h2>Start with a few places to look.</h2><p>These sample listings show how the map works. None are verified live opportunities.</p></div>
+          <div><span class="eyebrow">Selected routes</span><h2>Start with a few places to look.</h2><p>A selection of scholarships and education schemes, with clear links to their official sources.</p></div>
           <a class="quiet-link" href="browse.html">Open the full index <span aria-hidden="true">→</span></a>
         </div>
         <div id="featured-list" class="card-grid"></div>
@@ -98,11 +118,23 @@
       </div>
     </section>
 
-    <section class="swarm-invitation">
-      <div class="container swarm-invite-inner">
-        <div class="swarm-stamp" aria-hidden="true"><span>SS</span><i></i><i></i><i></i><i></i></div>
-        <div><span class="eyebrow">A visual field study</span><h2>Watch a discovery swarm map the page.</h2><p>A small, optional animation demo. It does not search for real scholarships or use your personal details.</p></div>
-        <button id="swarm-launch" class="button button-ink" type="button" aria-expanded="false" aria-controls="swarm-panel">Run Discovery Swarm <span aria-hidden="true">↗</span></button>
+    <section class="constellation-teaser">
+      <div class="container constellation-teaser-inner">
+        <svg class="constellation-teaser-art" viewBox="0 0 220 140" role="img" aria-labelledby="constellation-teaser-title">
+          <title id="constellation-teaser-title">A map of scholarship matches around your profile</title>
+          <circle cx="110" cy="70" r="20" class="teaser-orbit"></circle>
+          <circle cx="110" cy="70" r="42" class="teaser-orbit"></circle>
+          <circle cx="110" cy="70" r="64" class="teaser-orbit"></circle>
+          <path d="M110 70L110 50M110 70L146 49M110 70L159 98M110 70L60 100M110 70L72 34" class="teaser-line"></path>
+          <circle cx="110" cy="70" r="7" class="teaser-you"></circle>
+          <circle cx="110" cy="50" r="4" class="teaser-node"></circle>
+          <circle cx="146" cy="49" r="4" class="teaser-node"></circle>
+          <circle cx="159" cy="98" r="4" class="teaser-node"></circle>
+          <circle cx="60" cy="100" r="4" class="teaser-node"></circle>
+          <circle cx="72" cy="34" r="4" class="teaser-node"></circle>
+        </svg>
+        <div><span class="eyebrow">A clearer way to compare</span><h2>Your scholarship constellation.</h2><p>See each opportunity by fit, with the criteria that matched, failed or still need checking.</p></div>
+        <a class="button button-ink" href="find.html">See your constellation <span aria-hidden="true">↗</span></a>
       </div>
     </section>
 
@@ -111,22 +143,11 @@
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <svg id="swarm-tracks" class="swarm-tracks" aria-hidden="true" hidden></svg>
-  <div id="swarm-agents" class="swarm-agents" aria-hidden="true" hidden></div>
-  <aside id="swarm-panel" class="swarm-panel" aria-label="Discovery Swarm visual simulation" hidden>
-    <div class="swarm-panel-head"><div><span class="sim-live-dot"></span><span class="sim-label">SIMULATED ACTIVITY</span><h2>Discovery Swarm</h2></div><button id="swarm-close" class="swarm-close" type="button" aria-label="Close Discovery Swarm">×</button></div>
-    <p class="swarm-disclaimer">Visual demonstration only. No live search, external data or profile information is used.</p>
-    <div class="swarm-metrics"><span><b id="swarm-agent-count">05</b> agents</span><span><b id="swarm-scans">00</b> scan steps</span><span><b id="swarm-state">READY</b> status</span></div>
-    <div id="swarm-roster" class="swarm-roster" aria-label="Simulation agents"></div>
-    <div class="swarm-progress"><span id="swarm-progress-bar"></span></div>
-    <ol id="swarm-log" class="swarm-log" aria-label="Simulation activity log"></ol>
-    <div class="swarm-controls"><button id="swarm-stop" class="button button-secondary" type="button">Stop</button><button id="swarm-restart" class="button button-primary" type="button">Restart demo</button></div>
-    <p class="swarm-finished" id="swarm-finished" hidden>Simulation complete. No student data or external systems were accessed.</p>
-  </aside>
-  <script src="data/scholarships.js?v=2"></script>
-  <script src="js/data-store.js?v=2"></script>
-  <script src="js/matcher.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
-  <script src="js/pages.js?v=2"></script>
+  <script src="data/scholarships.js?v=3"></script>
+  <script src="js/data-store.js?v=3"></script>
+  <script src="js/matcher.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
+  <script src="js/pages.js?v=3"></script>
+  <script src="js/i18n.js?v=3"></script>
 </body>
 </html>

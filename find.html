@@ -4,9 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Build a student profile and trace possible scholarship matches with SchemeSathi.">
-  <link rel="icon" href="data:,">
+  <meta name="theme-color" content="#f7f5ee" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b1014" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="SchemeSathi — Scholarship route finder">
+  <meta property="og:description" content="Explore scholarships and education schemes with an explainable profile matcher.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64' style='color-scheme:light dark'%3E%3Ccircle cx='32' cy='32' r='30' fill='light-dark(%23315d49,%234fd1b5)'/%3E%3Ctext x='32' y='45' text-anchor='middle' font-family='Georgia,serif' font-size='42' font-weight='700' fill='light-dark(%23fff,%230b1014)'%3ES%3C/text%3E%3C/svg%3E">
   <title>Find opportunities — SchemeSathi</title>
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <script>
+    (function () {
+      var theme = "";
+      try {
+        theme = localStorage.getItem("schemesathi.theme") || "";
+      } catch (error) {}
+      if (theme !== "dark" && theme !== "light") {
+        theme = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = theme;
+      document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+        meta.content = theme === "dark" ? "#0b1014" : "#f7f5ee";
+      });
+    }());
+  </script>
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body data-page="find">
   <header id="site-header"></header>
@@ -16,6 +36,14 @@
       <div class="page-index">FIELD NOTE<br><strong>01 / PROFILE</strong></div>
     </section>
     <div id="page-alerts" class="container" aria-live="polite"></div>
+    <section class="container persona-row" aria-labelledby="persona-heading">
+      <div><span class="eyebrow">Start with a sample</span><h2 id="persona-heading">Try a sample student</h2></div>
+      <div class="persona-actions" role="group" aria-label="Choose a sample student">
+        <button class="button button-outline persona-button" type="button" data-persona="priya">Priya · Karnataka</button>
+        <button class="button button-outline persona-button" type="button" data-persona="arjun">Arjun · Karnataka</button>
+        <button class="button button-outline persona-button" type="button" data-persona="meera">Meera · Maharashtra</button>
+      </div>
+    </section>
     <section class="container questionnaire-layout">
       <form id="profile-form" class="profile-flow">
         <div class="flow-topline"><span id="step-kicker" class="flow-kicker">STEP 01 OF 03 · YOUR BASICS</span><span id="step-count" class="flow-count">01 / 03</span></div>
@@ -24,7 +52,7 @@
           <li data-step-indicator="1"><span>02</span><b>Your studies</b></li>
           <li data-step-indicator="2"><span>03</span><b>Income &amp; access</b></li>
         </ol>
-        <fieldset class="question-step" data-step="0">
+        <fieldset id="profile-step-0" class="question-step" data-step="0">
           <legend>Let’s find your place on the map.</legend>
           <p class="step-intro">First, a few details that help us narrow the sample listings.</p>
           <div class="form-grid">
@@ -33,7 +61,7 @@
             <label class="field field-wide"><span>Gender <b>*</b></span><select name="gender" required><option value="">Choose an option</option><option>Female</option><option>Male</option><option>Other</option><option>Prefer not to say</option></select><small>Some schemes have gender-specific criteria. If you prefer, choose “Prefer not to say”.</small></label>
           </div>
         </fieldset>
-        <fieldset class="question-step" data-step="1" hidden disabled>
+        <fieldset id="profile-step-1" class="question-step" data-step="1" hidden disabled>
           <legend>What are you studying?</legend>
           <p class="step-intro">Your current course and recent marks help us compare the information a listing provides.</p>
           <div class="form-grid">
@@ -42,7 +70,7 @@
             <label class="field field-wide"><span>Last examination percentage <b>*</b></span><div class="percentage-entry"><input name="percentage" type="number" min="0" max="100" step="0.01" inputmode="decimal" placeholder="For example, 78" required><span>%</span></div><small>Enter a value between 0 and 100.</small></label>
           </div>
         </fieldset>
-        <fieldset class="question-step" data-step="2" hidden disabled>
+        <fieldset id="profile-step-2" class="question-step" data-step="2" hidden disabled>
           <legend>One last step: your circumstances.</legend>
           <p class="step-intro">Income is only one possible criterion. Choose “Not sure” if you would rather not enter a value.</p>
           <div class="income-choice-row">
@@ -72,17 +100,29 @@
         </div>
       </form>
       <aside class="profile-aside">
-        <div class="aside-map"><span class="aside-map-kicker">A NOTE ON MATCHING</span><svg viewBox="0 0 220 165" aria-hidden="true"><path d="M25 121C70 118 63 65 108 73S145 113 190 44" fill="none" stroke="#b94e35" stroke-width="2" stroke-dasharray="4 5"></path><circle cx="25" cy="121" r="7" fill="#f3bf53"></circle><circle cx="108" cy="73" r="6" fill="#497764"></circle><circle cx="190" cy="44" r="8" fill="#b94e35"></circle><path d="M19 143h44M128 129h49M47 36h48" stroke="#d7d2c4"></path></svg><p><strong>A route, not a verdict.</strong> Unknown criteria stay unknown. A real sample listing can never be marked “Eligible”.</p></div>
+        <div class="aside-map"><span class="aside-map-kicker">A NOTE ON MATCHING</span><svg viewBox="0 0 220 165" aria-hidden="true"><path d="M25 121C70 118 63 65 108 73S145 113 190 44" fill="none" stroke="var(--vermillion)" stroke-width="2" stroke-dasharray="4 5"></path><circle cx="25" cy="121" r="7" fill="var(--marigold)"></circle><circle cx="108" cy="73" r="6" fill="var(--forest)"></circle><circle cx="190" cy="44" r="8" fill="var(--vermillion)"></circle><path d="M19 143h44M128 129h49M47 36h48" stroke="var(--line-dark)"></path></svg><p><strong>A route, not a verdict.</strong> Unknown criteria stay unknown. A real sample listing can never be marked “Eligible”.</p></div>
         <div class="aside-card"><span class="aside-icon">◎</span><h2>Private by design</h2><p>Your answers live in local browser storage. Nothing is sent to a server.</p></div>
         <div class="aside-note"><span class="eyebrow">Useful reminder</span><p>Confirm current rules, documents and dates with the official scheme portal.</p></div>
       </aside>
     </section>
     <section id="match-results" class="container results-section" hidden>
       <div class="section-heading results-title"><div><span class="eyebrow">Your route map</span><h2>Places to explore next.</h2><p id="results-intro"></p></div><button id="edit-profile" class="button button-outline" type="button">Edit profile</button></div>
+      <div class="constellation-block">
+        <p id="constellation-readout" class="constellation-readout" aria-live="polite"></p>
+        <div class="constellation-stage">
+          <svg id="scheme-constellation" class="scheme-constellation" role="group" aria-label="Scholarship match constellation"></svg>
+          <div id="constellation-card" class="constellation-card" role="status" hidden>
+            <strong class="constellation-card-name"></strong>
+            <span class="constellation-card-status"></span>
+            <span class="constellation-card-counts"></span>
+            <span class="constellation-card-note"></span>
+          </div>
+        </div>
+      </div>
       <div id="match-groups"></div>
     </section>
   </main>
   <footer id="site-footer"></footer>
-  <script src="data/scholarships.js?v=2"></script><script src="js/data-store.js?v=2"></script><script src="js/matcher.js?v=2"></script><script src="js/app.js?v=2"></script><script src="js/pages.js?v=2"></script>
+  <script src="data/scholarships.js?v=3"></script><script src="js/data-store.js?v=3"></script><script src="js/matcher.js?v=3"></script><script src="js/constellation.js?v=3"></script><script src="js/app.js?v=3"></script><script src="js/pages.js?v=3"></script><script src="js/i18n.js?v=3"></script>
 </body>
 </html>

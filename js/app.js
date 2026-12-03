@@ -6,6 +6,7 @@
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let revealObserver = null;
   let motionChangeHandler = null;
+  let toastTimeout = 0;
 
   function element(tag, className, text) {
     const node = document.createElement(tag);
@@ -60,11 +61,62 @@
       list.classList.toggle("open", open);
     });
     nav.append(menuButton, list);
-    wrap.append(brand, nav);
+    const tools = element("div", "header-tools");
+    const themeToggle = element("button", "theme-toggle");
+    themeToggle.type = "button";
+    themeToggle.innerHTML = '<svg viewBox="0 0 24 24" role="img" aria-label="Theme icon"><title>Theme</title><g class="sun-icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="3.5"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></g><path class="moon-icon" d="M19.1 15.1A7.6 7.6 0 0 1 8.9 4.9 7.7 7.7 0 1 0 19.1 15.1Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"></path></svg>';
+    function syncThemeToggle() {
+      const nextLabel = document.documentElement.dataset.theme === "dark" ? "Switch to light theme" : "Switch to dark theme";
+      themeToggle.setAttribute("aria-label", nextLabel);
+      themeToggle.title = nextLabel;
+    }
+    function applyTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const themeColor = getComputedStyle(document.documentElement).getPropertyValue("--theme-color").trim();
+      document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => { meta.content = themeColor; });
+      syncThemeToggle();
+      try {
+        window.localStorage.setItem("schemesathi.theme", theme);
+      } catch (error) {
+        window.dispatchEvent(new CustomEvent("schemesathi:storage-unavailable"));
+      }
+    }
+    themeToggle.addEventListener("click", () => {
+      const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+      const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
+      if (motionPreference.matches || typeof document.startViewTransition !== "function") {
+        applyTheme(nextTheme);
+        return;
+      }
+      const rect = themeToggle.getBoundingClientRect();
+      document.documentElement.style.setProperty("--theme-reveal-x", rect.left + rect.width / 2 + "px");
+      document.documentElement.style.setProperty("--theme-reveal-y", rect.top + rect.height / 2 + "px");
+      document.documentElement.classList.add("theme-transition");
+      const transition = document.startViewTransition(() => applyTheme(nextTheme));
+      transition.finished.then(
+        () => document.documentElement.classList.remove("theme-transition"),
+        () => document.documentElement.classList.remove("theme-transition")
+      );
+    });
+    syncThemeToggle();
+    const commandButton = element("button", "command-open");
+    commandButton.type = "button";
+    const isMac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+    commandButton.append(element("span", "", isMac ? "⌘ K" : "Ctrl K"));
+    commandButton.setAttribute("aria-label", "Open command palette");
+    tools.append(themeToggle, commandButton);
+    wrap.append(brand, nav, tools);
     top.append(wrap);
     const notice = element("div", "disclaimer");
     notice.append(element("div", "container disclaimer-inner", DISCLAIMER));
     header.replaceChildren(top, notice);
+    const commandPalette = createCommandPalette(themeToggle, commandButton);
+    document.body.append(commandPalette);
+    const toastRegion = element("div", "toast-region");
+    toastRegion.id = "toast-region";
+    toastRegion.setAttribute("aria-live", "polite");
+    toastRegion.setAttribute("aria-atomic", "true");
+    document.body.append(toastRegion);
 
     const footer = document.getElementById("site-footer");
     if (footer) {
@@ -72,10 +124,198 @@
       const footerBrand = element("a", "footer-brand", "SchemeSathi");
       footerBrand.href = "index.html";
       inner.append(footerBrand, element("p", "footer-copy", "A field guide to scholarships and education schemes."));
-      const small = element("p", "footer-meta", "Student project prototype · Sample records · Verify at the official source");
+      const small = element("p", "footer-meta", "Built as a student project.");
       inner.append(small);
       footer.replaceChildren(inner);
     }
+  }
+
+  function createCommandPalette(themeToggle, opener) {
+    const dialog = element("dialog", "command-dialog");
+    const heading = element("div", "command-dialog-heading");
+    heading.append(element("span", "eyebrow", "Quick navigation"));
+    const closeButton = element("button", "command-close", "×");
+    closeButton.type = "button";
+    closeButton.setAttribute("aria-label", "Close command palette");
+    closeButton.addEventListener("click", () => dialog.close());
+    heading.append(closeButton);
+
+    const inputLabel = element("label", "visually-hidden", "Search scholarships or actions");
+    inputLabel.htmlFor = "command-search";
+    const input = element("input", "command-search");
+    input.id = "command-search";
+    input.type = "search";
+    input.placeholder = "Search scholarships, providers or actions";
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("aria-controls", "command-results");
+    input.setAttribute("aria-activedescendant", "");
+    const results = element("div", "command-results");
+    results.id = "command-results";
+    results.setAttribute("role", "listbox");
+    results.setAttribute("aria-label", "Command palette results");
+    const help = element("p", "command-help", "↑ ↓ move · Enter select · Esc close");
+    dialog.append(heading, inputLabel, input, results, help);
+
+    const actions = [
+      { label: "Toggle theme", description: "Switch between the paper map and night atlas", key: "theme" },
+      { label: "Edit my profile", description: "Update your student details", key: "profile" },
+      { label: "Saved routes", description: "Open your saved scholarships", key: "saved" },
+      { label: "Opportunity index", description: "Browse the full scholarship directory", key: "browse" },
+      { label: "Data desk", description: "Manage scholarship records", key: "admin" },
+      { label: "Change language", description: "Choose English, Kannada or Hindi", key: "language" }
+    ];
+    let activeIndex = 0;
+    let currentEntries = [];
+    let priorFocus = null;
+
+    function fuzzyMatch(query, target) {
+      const cleanQuery = query.trim().toLocaleLowerCase();
+      if (!cleanQuery) return { score: 0, positions: [] };
+      const cleanTarget = target.toLocaleLowerCase();
+      const positions = [];
+      let cursor = 0;
+      for (const character of cleanQuery) {
+        const found = cleanTarget.indexOf(character, cursor);
+        if (found < 0) return null;
+        positions.push(found);
+        cursor = found + 1;
+      }
+      const gaps = positions.slice(1).reduce((total, position, index) =>
+        total + Math.max(0, position - positions[index] - 1), 0);
+      if (gaps > Math.max(2, cleanQuery.length * 2)) return null;
+      return { score: gaps + positions[0] * 0.1, positions };
+    }
+
+    function appendHighlighted(node, text, positions) {
+      const matched = new Set(positions || []);
+      for (let index = 0; index < text.length;) {
+        const isMatched = matched.has(index);
+        let end = index + 1;
+        while (end < text.length && matched.has(end) === isMatched) end += 1;
+        const part = text.slice(index, end);
+        if (isMatched) node.append(element("mark", "", part));
+        else node.append(document.createTextNode(part));
+        index = end;
+      }
+    }
+
+    function updateSelection() {
+      const options = Array.from(results.querySelectorAll('[role="option"]'));
+      options.forEach((option, index) => option.setAttribute("aria-selected", String(index === activeIndex)));
+      const activeOption = options[activeIndex];
+      input.setAttribute("aria-activedescendant", activeOption ? activeOption.id : "");
+    }
+
+    function renderResults() {
+      const query = input.value;
+      const entries = [];
+      try {
+        SchemeData.getScholarships().forEach((scholarship) => {
+          const found = fuzzyMatch(query, scholarship.name + " " + scholarship.provider);
+          if (found) entries.push({ type: "scheme", scholarship, score: found.score, positions: found.positions });
+        });
+      } catch (error) {
+        addAlert("Scholarships could not be searched: " + error.message, "error");
+      }
+      actions.forEach((action) => {
+        const found = fuzzyMatch(query, action.label + " " + action.description);
+        if (found) entries.push({ type: "action", action, score: found.score, positions: found.positions });
+      });
+      if (query.trim()) entries.sort((a, b) => a.score - b.score);
+      currentEntries = entries;
+      activeIndex = 0;
+      results.replaceChildren();
+      if (!entries.length) {
+        results.append(element("p", "command-empty", "No matching scholarships or actions."));
+        input.setAttribute("aria-activedescendant", "");
+        return;
+      }
+      entries.forEach((entry, index) => {
+        const option = element("button", "command-result");
+        option.type = "button";
+        option.id = "command-result-" + index;
+        option.setAttribute("role", "option");
+        option.setAttribute("aria-selected", "false");
+        const name = element("span", "command-result-name");
+        const provider = element("span", "command-result-description");
+        if (entry.type === "scheme") {
+          appendHighlighted(name, entry.scholarship.name, entry.positions.filter((position) => position < entry.scholarship.name.length));
+          appendHighlighted(provider, entry.scholarship.provider,
+            entry.positions.filter((position) => position >= entry.scholarship.name.length + 1)
+              .map((position) => position - entry.scholarship.name.length - 1));
+          option.addEventListener("click", () => {
+            window.location.href = "details.html?id=" + encodeURIComponent(entry.scholarship.id);
+          });
+        } else {
+          appendHighlighted(name, entry.action.label, entry.positions.filter((position) => position < entry.action.label.length));
+          appendHighlighted(provider, entry.action.description,
+            entry.positions.filter((position) => position >= entry.action.label.length + 1)
+              .map((position) => position - entry.action.label.length - 1));
+          option.addEventListener("click", () => executeAction(entry.action.key));
+        }
+        option.addEventListener("mouseenter", () => {
+          activeIndex = index;
+          updateSelection();
+        });
+        option.append(name, provider);
+        results.append(option);
+      });
+      updateSelection();
+    }
+
+    function executeAction(action) {
+      dialog.close();
+      if (action === "theme") themeToggle.click();
+      else if (action === "profile") window.location.href = "find.html#profile-form";
+      else if (action === "saved") window.location.href = "saved.html";
+      else if (action === "browse") window.location.href = "browse.html";
+      else if (action === "admin") window.location.href = "admin.html";
+      else if (action === "language") {
+        const languageControl = document.querySelector("[data-language-switcher]");
+        if (languageControl) {
+          languageControl.focus();
+          languageControl.click();
+        }
+      }
+    }
+
+    function open() {
+      priorFocus = document.activeElement;
+      input.value = "";
+      renderResults();
+      dialog.showModal();
+      input.focus();
+    }
+
+    input.addEventListener("input", renderResults);
+    input.addEventListener("keydown", (event) => {
+      if (!currentEntries.length) return;
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        const direction = event.key === "ArrowDown" ? 1 : -1;
+        activeIndex = (activeIndex + direction + currentEntries.length) % currentEntries.length;
+        updateSelection();
+      } else if (event.key === "Enter") {
+        event.preventDefault();
+        const entry = currentEntries[activeIndex];
+        if (entry.type === "scheme") {
+          window.location.href = "details.html?id=" + encodeURIComponent(entry.scholarship.id);
+        } else {
+          executeAction(entry.action.key);
+        }
+      }
+    });
+    opener.addEventListener("click", open);
+    dialog.addEventListener("close", () => {
+      if (priorFocus && typeof priorFocus.focus === "function") priorFocus.focus();
+    });
+    window.addEventListener("keydown", (event) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!dialog.open) open();
+      }
+    });
+    return dialog;
   }
 
   function addAlert(message, type) {
@@ -84,6 +324,25 @@
     const alert = element("div", "alert alert-" + (type || "info"), message);
     alert.setAttribute("role", type === "error" ? "alert" : "status");
     region.replaceChildren(alert);
+  }
+
+  function showToast(message, actionLabel, onAction) {
+    const region = document.getElementById("toast-region");
+    if (!region) return;
+    if (toastTimeout) window.clearTimeout(toastTimeout);
+    region.replaceChildren();
+    region.append(element("span", "toast-message", message));
+    if (actionLabel && typeof onAction === "function") {
+      const action = element("button", "toast-action", actionLabel);
+      action.type = "button";
+      action.addEventListener("click", () => {
+        onAction();
+        region.classList.remove("is-visible");
+      }, { once: true });
+      region.append(action);
+    }
+    region.classList.add("is-visible");
+    toastTimeout = window.setTimeout(() => region.classList.remove("is-visible"), 5000);
   }
 
   function observeReveals(root) {
@@ -102,6 +361,10 @@
   }
 
   function initializeMotion() {
+    if (document.body.dataset.page === "home") {
+      document.querySelectorAll(".facts-ribbon, .field-guide-section, .route-section, .constellation-teaser, .closing-note")
+        .forEach((section) => section.classList.add("reveal"));
+    }
     if (!motionChangeHandler) {
       motionChangeHandler = () => {
         if (reducedMotion.matches) {
@@ -145,7 +408,7 @@
       return;
     }
     const start = performance.now();
-    const duration = 850;
+    const duration = 400;
     function tick(now) {
       if (document.hidden) {
         requestAnimationFrame(tick);
@@ -173,18 +436,32 @@
     bookmark.type = "button";
     bookmark.setAttribute("aria-pressed", String(saved));
     bookmark.setAttribute("aria-label", (saved ? "Remove " : "Save ") + scholarship.name);
+    function updateBookmark(isSaved) {
+      bookmark.textContent = isSaved ? "Saved" : "Save";
+      bookmark.classList.toggle("is-saved", isSaved);
+      bookmark.setAttribute("aria-pressed", String(isSaved));
+      bookmark.setAttribute("aria-label", (isSaved ? "Remove " : "Save ") + scholarship.name);
+      bookmark.classList.remove("bookmark-pop");
+      void bookmark.offsetWidth;
+      bookmark.classList.add("bookmark-pop");
+    }
+    function undoBookmark() {
+      try {
+        const isSaved = SchemeData.toggleSaved(scholarship.id).includes(scholarship.id);
+        updateBookmark(isSaved);
+        if (settings.onSavedChange) settings.onSavedChange(isSaved);
+        showToast(isSaved ? "Saved to your routes" : "Save undone");
+      } catch (error) {
+        addAlert("This listing could not be updated in this browser: " + error.message, "error");
+      }
+    }
     bookmark.addEventListener("click", () => {
       try {
         const next = SchemeData.toggleSaved(scholarship.id);
         const nowSaved = next.includes(scholarship.id);
-        bookmark.textContent = nowSaved ? "Saved" : "Save";
-        bookmark.classList.toggle("is-saved", nowSaved);
-        bookmark.setAttribute("aria-pressed", String(nowSaved));
-        bookmark.setAttribute("aria-label", (nowSaved ? "Remove " : "Save ") + scholarship.name);
-        bookmark.classList.remove("bookmark-pop");
-        void bookmark.offsetWidth;
-        bookmark.classList.add("bookmark-pop");
+        updateBookmark(nowSaved);
         if (settings.onSavedChange) settings.onSavedChange(nowSaved);
+        showToast(nowSaved ? "Saved to your routes" : "Removed from your routes", "Undo", undoBookmark);
       } catch (error) {
         addAlert("This listing could not be saved in this browser: " + error.message, "error");
       }
@@ -194,6 +471,7 @@
     const title = element("h3");
     const titleLink = element("a", "", scholarship.name);
     titleLink.href = "details.html?id=" + encodeURIComponent(scholarship.id);
+    titleLink.addEventListener("click", () => { title.style.viewTransitionName = "scheme-title"; });
     title.append(titleLink);
 
     const providerRow = element("div", "provider-row");
@@ -210,11 +488,7 @@
       element("div", "meta-entry", "Award " + scholarship.amount),
       element("div", "meta-entry", "Deadline " + scholarship.deadline)
     );
-    const status = scholarship.isDemoOnly
-      ? "Fictional practice record · not real"
-      : "Sample record · check official source";
     const bottom = element("div", "card-bottom");
-    bottom.append(element("span", "verification-note", status));
     const details = element("a", "text-link", "Open listing ↗");
     details.href = "details.html?id=" + encodeURIComponent(scholarship.id);
     bottom.append(details);
@@ -233,201 +507,10 @@
     return Array.isArray(value) && value.length ? value.join(", ") : "Unknown — check the official portal";
   }
 
-  function initSwarm() {
-    const launch = document.getElementById("swarm-launch");
-    const panel = document.getElementById("swarm-panel");
-    const agentsRoot = document.getElementById("swarm-agents");
-    const tracks = document.getElementById("swarm-tracks");
-    if (!launch || !panel || !agentsRoot || !tracks) return;
-
-    const agentInfo = [
-      { name: "Mica", color: "coral", initials: "M" },
-      { name: "Tavi", color: "moss", initials: "T" },
-      { name: "Ari", color: "gold", initials: "A" },
-      { name: "Kavi", color: "blue", initials: "K" },
-      { name: "Nilo", color: "plum", initials: "N" }
-    ];
-    const roster = document.getElementById("swarm-roster");
-    const messages = [
-      "Scanning the visible page (visual demo)…",
-      "Comparing illustrative criteria…",
-      "Following a page waypoint (simulated)…",
-      "Potential route highlighted — not an eligibility result.",
-      "Analysis complete (simulation)."
-    ];
-    const paths = [];
-    const agents = agentInfo.map((agent) => {
-      const node = element("div", "swarm-agent agent-" + agent.color);
-      const note = element("span", "agent-note", "");
-      node.append(note, element("span", "agent-orbit"), element("span", "agent-core", agent.initials));
-      node.setAttribute("aria-hidden", "true");
-      node.title = agent.name + " · simulation marker";
-      agentsRoot.append(node);
-      const rosterItem = element("span", "roster-agent roster-" + agent.color, agent.name);
-      rosterItem.prepend(element("i", "roster-dot"));
-      roster.append(rosterItem);
-      const trail = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      trail.classList.add("swarm-connection", "connection-" + agent.color);
-      tracks.append(trail);
-      paths.push(trail);
-      return { ...agent, node, note, x: 0, y: 0 };
-    });
-    const waypoints = ["#atlas-map", ".atlas-copy", ".facts-ribbon", "#featured-list .scholarship-card", ".route-section", ".swarm-invitation"];
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const log = document.getElementById("swarm-log");
-    const progressBar = document.getElementById("swarm-progress-bar");
-    const scanCount = document.getElementById("swarm-scans");
-    const stateLabel = document.getElementById("swarm-state");
-    const finished = document.getElementById("swarm-finished");
-    const stopButton = document.getElementById("swarm-stop");
-    const restartButton = document.getElementById("swarm-restart");
-    let active = false;
-    let startedAt = 0;
-    let lastLog = 0;
-    let logIndex = 0;
-    let animationFrame = 0;
-    let reducedMotionHandler = null;
-
-    function dimensions() {
-      tracks.setAttribute("viewBox", "0 0 " + window.innerWidth + " " + window.innerHeight);
-      tracks.setAttribute("width", String(window.innerWidth));
-      tracks.setAttribute("height", String(window.innerHeight));
-    }
-
-    function pointFor(selector, offset) {
-      const target = document.querySelector(selector);
-      if (!target) return { x: 80 + offset * 16, y: 180 + offset * 20 };
-      const rect = target.getBoundingClientRect();
-      return {
-        x: Math.max(22, Math.min(window.innerWidth - 22, rect.left + rect.width * (0.25 + (offset % 3) * 0.22))),
-        y: Math.max(28, Math.min(window.innerHeight - 28, rect.top + rect.height * 0.5))
-      };
-    }
-
-    function addLog(message) {
-      const item = element("li", "swarm-log-entry", message);
-      log.prepend(item);
-      while (log.children.length > 4) log.lastElementChild.remove();
-      scanCount.textContent = String(Math.min(99, Number(scanCount.textContent) + 1)).padStart(2, "0");
-      const bubble = agents[(logIndex - 1) % agents.length];
-      bubble.note.textContent = ["SIM · SCANNING", "SIM · COMPARE", "SIM · TRACE", "SIM · ROUTE", "SIM · COMPLETE"][(logIndex - 1) % messages.length];
-      bubble.node.classList.add("agent-reporting");
-      window.setTimeout(() => bubble.node.classList.remove("agent-reporting"), 1350);
-    }
-
-    function paintAgents(now) {
-      if (!active || document.hidden) return;
-      dimensions();
-      const elapsed = now - startedAt;
-      const duration = reduced.matches ? 0 : 12500;
-      const progress = duration ? Math.min(1, elapsed / duration) : Math.min(1, elapsed / 8000);
-      agents.forEach((agent, index) => {
-        let destination;
-        if (reduced.matches) {
-          destination = { x: 40 + index * 36, y: 110 + (index % 2) * 26 };
-        } else if (progress > 0.84) {
-          destination = pointFor("#atlas-map", 1.25);
-        } else {
-          const lap = (elapsed / 2300 + index * 0.61) % waypoints.length;
-          const startIndex = Math.floor(lap) % waypoints.length;
-          const endIndex = (startIndex + 1) % waypoints.length;
-          const t = lap - Math.floor(lap);
-          const a = pointFor(waypoints[startIndex], index);
-          const b = pointFor(waypoints[endIndex], index);
-          const ease = t * t * (3 - 2 * t);
-          destination = { x: a.x + (b.x - a.x) * ease, y: a.y + (b.y - a.y) * ease };
-        }
-        agent.x = destination.x;
-        agent.y = destination.y;
-        agent.node.style.transform = "translate3d(" + Math.round(agent.x - 15) + "px," + Math.round(agent.y - 15) + "px,0)";
-      });
-
-      const anchor = { x: agents[0].x, y: agents[0].y };
-      agents.slice(1).forEach((agent, index) => {
-        const path = paths[index];
-        path.setAttribute("d", "M" + anchor.x.toFixed(1) + " " + anchor.y.toFixed(1) +
-          " Q" + ((anchor.x + agent.x) / 2).toFixed(1) + " " + (Math.min(anchor.y, agent.y) - 25).toFixed(1) +
-          " " + agent.x.toFixed(1) + " " + agent.y.toFixed(1));
-      });
-      progressBar.style.transform = "scaleX(" + progress.toFixed(3) + ")";
-      if (elapsed - lastLog > 1850 && logIndex < messages.length) {
-        addLog(messages[logIndex++]);
-        lastLog = elapsed;
-      }
-      if (progress >= 1) {
-        active = false;
-        stateLabel.textContent = "DONE";
-        finished.hidden = false;
-        stopButton.disabled = true;
-        animationFrame = 0;
-        return;
-      }
-      animationFrame = requestAnimationFrame(paintAgents);
-    }
-
-    function stopSimulation() {
-      active = false;
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-      animationFrame = 0;
-      if (stateLabel.textContent !== "DONE") stateLabel.textContent = "PAUSED";
-      stopButton.disabled = true;
-      if (logIndex < messages.length && log.children.length) addLog("Simulation stopped. No live search was running.");
-    }
-
-    function startSimulation() {
-      if (animationFrame) cancelAnimationFrame(animationFrame);
-      log.replaceChildren();
-      logIndex = 0;
-      lastLog = -1800;
-      scanCount.textContent = "00";
-      progressBar.style.transform = "scaleX(0)";
-      finished.hidden = true;
-      active = true;
-      startedAt = performance.now();
-      stateLabel.textContent = "RUNNING";
-      stopButton.disabled = false;
-      paintAgents(startedAt);
-    }
-
-    function openSimulation() {
-      panel.hidden = false;
-      agentsRoot.hidden = false;
-      tracks.removeAttribute("hidden");
-      launch.setAttribute("aria-expanded", "true");
-      startSimulation();
-    }
-
-    launch.addEventListener("click", openSimulation);
-    restartButton.addEventListener("click", startSimulation);
-    stopButton.addEventListener("click", stopSimulation);
-    document.getElementById("swarm-close").addEventListener("click", () => {
-      stopSimulation();
-      panel.hidden = true;
-      agentsRoot.hidden = true;
-      tracks.setAttribute("hidden", "");
-      launch.setAttribute("aria-expanded", "false");
-      launch.focus();
-    });
-    window.addEventListener("resize", dimensions);
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
-        if (animationFrame) cancelAnimationFrame(animationFrame);
-        animationFrame = 0;
-      } else if (active && !animationFrame) {
-        const totalDuration = reduced.matches ? 8000 : 12500;
-        startedAt = performance.now() - Math.min(totalDuration, Number(progressBar.style.transform.match(/scaleX\(([^)]+)/)?.[1] || 0) * totalDuration);
-        animationFrame = requestAnimationFrame(paintAgents);
-      }
-    });
-    reducedMotionHandler = () => {
-      if (active && !animationFrame && !document.hidden) animationFrame = requestAnimationFrame(paintAgents);
-    };
-    reduced.addEventListener("change", reducedMotionHandler);
-    dimensions();
-  }
-
   renderChrome();
   initializeMotion();
-  initSwarm();
-  window.SchemeUI = { element, validHttpUrl, addAlert, createScholarshipCard, formatAmount, formatList, observeReveals, animateCounter };
+  window.addEventListener("schemesathi:storage-unavailable", () => {
+    addAlert("Browser storage is unavailable. Changes work in this tab but will not persist after it closes.", "warning");
+  });
+  window.SchemeUI = { element, validHttpUrl, addAlert, showToast, createScholarshipCard, formatAmount, formatList, observeReveals, animateCounter };
 }());
