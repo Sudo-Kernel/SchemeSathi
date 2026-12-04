@@ -6,15 +6,21 @@ An explainable scholarship finder for students in India.
 
 Scholarship details sit across NSP, SSP, AICTE and private portals, and the eligibility rules can be dense. SchemeSathi puts a student profile beside scholarship criteria, explains each result and links to the official source.
 
-### Phone screenshots
+## Desktop screenshots
 
-**Homepage**
+| Homepage · 1440 × 1000 | Opportunity index · 1440 × 1000 |
+| --- | --- |
+| ![SchemeSathi desktop homepage](docs/images/homepage-desktop.png) | ![SchemeSathi desktop opportunity index](docs/images/browse-desktop.png) |
 
-![SchemeSathi homepage at phone width](docs/images/homepage.png)
+## Mobile screenshots
 
-**Opportunity index**
+**Homepage · 390 × 1000**
 
-![SchemeSathi opportunity index at phone width](docs/images/browse.png)
+![SchemeSathi mobile homepage](docs/images/homepage-mobile.png)
+
+**Opportunity index · 390 × 844**
+
+![SchemeSathi mobile opportunity index](docs/images/browse-mobile.png)
 
 ## Try it
 
@@ -67,8 +73,10 @@ Vanilla HTML, CSS and JavaScript, SVG, no frameworks or build step, hosted on Gi
 ├── js/constellation.js        # Results constellation
 ├── js/i18n.js                 # English, Kannada and Hindi strings
 └── docs/images/
-    ├── homepage.png           # Phone-width homepage capture
-    ├── browse.png             # Phone-width opportunity-index capture
+    ├── homepage-desktop.png   # Desktop homepage capture
+    ├── browse-desktop.png     # Desktop opportunity-index capture
+    ├── homepage-mobile.png    # Mobile homepage capture
+    ├── browse-mobile.png      # Mobile opportunity-index capture
     └── schemesathi-architecture.svg # Data-flow diagram
 ```
 
